@@ -1,3 +1,136 @@
+const MONTHLY_ISSUES = [
+    {
+        id: 'dec-2026',
+        issueNumber: 1,
+        archiveRef: '№8',
+        monthLabel: 'Декабрь 2026',
+        title: 'Выпуск №1 · Декабрь 2026',
+        pages: [
+            {
+                metaLeft: 'ЕЖЕМЕСЯЧНИК КАРТОННОГО МИРА',
+                metaRight: '• Декабрь 2026 • Выпуск №1 (арх. №8)',
+                mastheadTitle: 'Yurummi Times',
+                mastheadSub: 'Ежемесячный вестник · Хроники прошлого и заметки о поездке',
+                bgImage: 'img/arts/Тутр др 0.1.webp',
+                bgPosition: '50% top',
+                footerNote: 'Стр. 1 из 2 · Прошедшие недели и фотоархив',
+                html: `
+                    <div class="monthly-grid">
+                        <div class="monthly-panel-left">
+                            <article>
+                                <span class="monthly-kicker">Прошлое · За кулисами</span>
+                                <h4 class="monthly-headline">«Куда пропадал лис? Telegram превратился в салон открыток»</h4>
+                                <p class="monthly-article-p"><span class="monthly-dropcap">П</span>оследние недели в эфирах стояла непривычная тишина, пока стример разбирался с личными делами и закулисными проектами. Но основной Telegram-канал не пустовал: он незаметно сменил амплуа и превратился в настоящую мастерскую праздничных открыток.</p>
+                                <p class="monthly-article-p">Вместо привычных анонсов лента наполнилась поздравлениями с днём рождения и свежими артами для друзей — от уютного зимнего подарка для Тутр с фонарём в метели до иллюстраций для Хики и Холу. Даже без микрофона кисть и планшет явно не пылились без дела.</p>
+                            </article>
+
+                            <hr class="monthly-rule">
+
+                            <article>
+                                <span class="monthly-kicker">Прошлое · Секретный архив</span>
+                                <h4 class="monthly-headline monthly-headline--sm">«Осенний вояж в Польшу: лесные прогулки и кадры в сливах»</h4>
+                                <p class="monthly-article-p">Пока основной канал раздавал поздравления, в недрах <strong>«Юрумми сливы»</strong> вышла атмосферная фотоподборка из поездки в Польшу. По словам самого стримера, ему удалось хоть немного отвлечься лесными и городскими прогулками и дать телу отдохнуть.</p>
+                                <a class="monthly-tg-link" href="https://t.me/yurummiplums/35" target="_blank" rel="noopener">Смотреть весь фотопост в @yurummiplums ↗</a>
+                            </article>
+                        </div>
+
+                        <div class="monthly-col-right">
+                            <div class="monthly-open-face-zone" onclick="openLightbox(this)" role="button" tabindex="0" data-src="img/arts/Тутр др 0.1.webp" title="Открыть арт целиком">
+                                <h3 style="display:none;">Подарок на ДР для Тутр</h3>
+                                <p style="display:none;">Фоновый арт 1-й страницы декабрьского ежемесячника</p>
+                                <span class="monthly-art-zoom-pill">🔍 Арт целиком</span>
+                            </div>
+
+                            <div class="monthly-panel-right-bottom">
+                                <div class="monthly-subcols monthly-subcols--photo">
+                                    <div class="monthly-photo-card" onclick="openLightbox(this)" role="button" tabindex="0" data-src="img/news/poland_krakow.webp">
+                                        <img src="img/news/poland_krakow.webp" alt="Краков, Польша — фото из поездки">
+                                        <h3 style="display:none;">Поездка в Польшу</h3>
+                                        <p style="display:none;">Обработанный снимок Вавеля из поста t.me/yurummiplums/35</p>
+                                        <div class="monthly-photo-caption">Краков, Вавель · фото из поездки</div>
+                                    </div>
+
+                                    <div>
+                                        <h4 class="monthly-headline monthly-headline--sm">«Кирпич, часы и кадры на память»</h4>
+                                        <p class="monthly-article-p">Путешествие выдалось по-настоящему приятным: смена обстановки сработала отлично, а получившиеся обработанные снимки понравились самому стримеру.</p>
+                                        <p class="monthly-article-p">Карточка слева — лишь один фрагмент прогулки. Полная подборка фото ждёт подписчиков в секретном канале по ссылке.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                metaLeft: 'ЕЖЕМЕСЯЧНИК КАРТОННОГО МИРА',
+                metaRight: '• Декабрь 2026 • Страница 2 из 2',
+                mastheadTitle: 'Новая Эра & Планы',
+                mastheadSub: 'Единая система сайта, обновление вкладок и загадки зимы',
+                bgImage: 'img/arts/Холууу снег 3.0.webp',
+                bgPosition: '0% 10%',
+                footerNote: 'Стр. 2 из 2 · Обновления экосистемы и планы до конца года',
+                html: `
+                    <div class="monthly-grid">
+                        <div class="monthly-panel-left">
+                            <article>
+                                <span class="monthly-kicker">Новое · Живая связь</span>
+                                <h4 class="monthly-headline">«Единый пульс эфира: алёрты и система сайта»</h4>
+                                <p class="monthly-article-p"><span class="monthly-dropcap">С</span>айт и трансляции окончательно сплелись в <strong>единую систему</strong>. К зиме обновились алёрты на стриме, а верхняя плашка сайта теперь в реальном времени ловит старт эфира, показывает текущую игру и ведёт обратный отсчёт под ваш часовой пояс.</p>
+                            </article>
+
+                            <hr class="monthly-rule">
+
+                            <article>
+                                <span class="monthly-kicker">Новое · Редизайн разделов</span>
+                                <h4 class="monthly-headline monthly-headline--sm">«Метро-лор, галерея и Ежемесячник»</h4>
+                                <p class="monthly-article-p">Во вкладке «Лор» появилась схема метро с капсулой трилогии, FNAF и озвучкой Sonic Boom, в галерее — навигация по сериям, в досье — свежие данные, а газета перешла в формат двухстраничного Ежемесячника с архивом.</p>
+                            </article>
+
+                            <hr class="monthly-rule">
+
+                            <article>
+                                <span class="monthly-kicker">Будущее · IRL-планы</span>
+                                <h4 class="monthly-headline monthly-headline--sm">«DJI Osmo Pocket и курс на прогулочные стримы»</h4>
+                                <p class="monthly-article-p">В арсенале уже появилась камера <strong>DJI Osmo Pocket</strong> — стример хочет запускать уличные прогулочные трансляции. Пока прошлые тесты упирались в слабый мобильный интернет: осталось решить вопрос со связью (редакция тонко намекает, что поддержка на стабильный интернет ускорит дело), и нас ждут настоящие IRL-прогулки!</p>
+                            </article>
+                        </div>
+
+                        <div class="monthly-col-right">
+                            <div class="monthly-open-face-zone" onclick="openLightbox(this)" role="button" tabindex="0" data-src="img/arts/Холууу снег 3.0.webp" title="Открыть арт целиком">
+                                <h3 style="display:none;">Зимний арт для Холу</h3>
+                                <p style="display:none;">Фоновый арт 2-й страницы декабрьского ежемесячника</p>
+                                <span class="monthly-art-zoom-pill">🔍 Арт целиком</span>
+                            </div>
+
+                            <div class="monthly-panel-right-bottom">
+                                <div class="monthly-subcols">
+                                    <div>
+                                        <span class="monthly-kicker">Будущее · Дедлайн</span>
+                                        <h4 class="monthly-headline monthly-headline--sm">«Закрыть долги до курантов»</h4>
+                                        <p class="monthly-article-p">Цель до конца года — раздать все накопившиеся долги по рисункам и наконец выпустить обещанные видео на YouTube.</p>
+                                    </div>
+
+                                    <div>
+                                        <span class="monthly-kicker">Будущее · 2027</span>
+                                        <h4 class="monthly-headline monthly-headline--sm">«Марафон Соника»</h4>
+                                        <p class="monthly-article-p">Глобальный марафон не забыт: к скоростным забегам по синему ежу планируем вернуться уже в новом году.</p>
+                                    </div>
+                                </div>
+
+                                <div class="monthly-mystery-box">
+                                    <span class="monthly-kicker">Будущее · Секретная полоса</span>
+                                    <h4 class="monthly-headline monthly-headline--sm">«❄️ Шёпот в метели: что ждёт в конце декабря?»</h4>
+                                    <p class="monthly-article-p">По картонным коридорам ходят странные слухи... Говорят, под самый занавес года может случиться <strong>особенный предновогодний стрим</strong>. Что именно готовят за закрытой дверью студии — пока тайна за семью печатями, но пропускать финал декабря точно не стоит...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            }
+        ]
+    }
+];
+
 const NEWS_ISSUES = [
     {
         issueNumber: 7,
@@ -658,6 +791,135 @@ const NEWS_ISSUES = [
 ];
 
 let currentIssueIndex = 0;
+let newsViewMode = 'monthly';
+let currentMonthlyIndex = 0;
+let currentMonthlyPage = 0;
+
+function switchNewsMode(mode) {
+    newsViewMode = (mode === 'archive') ? 'archive' : 'monthly';
+    const monthlyContainer = document.getElementById('monthly-news-container');
+    const archiveContainer = document.getElementById('archive-news-container');
+    const tabMonthly = document.getElementById('news-tab-monthly');
+    const tabArchive = document.getElementById('news-tab-archive');
+    const monthlyControls = document.getElementById('news-monthly-controls');
+
+    if (tabMonthly) tabMonthly.classList.toggle('active', newsViewMode === 'monthly');
+    if (tabArchive) tabArchive.classList.toggle('active', newsViewMode === 'archive');
+    if (monthlyControls) monthlyControls.style.display = (newsViewMode === 'monthly') ? 'flex' : 'none';
+
+    if (newsViewMode === 'monthly') {
+        if (monthlyContainer) monthlyContainer.style.display = 'block';
+        if (archiveContainer) archiveContainer.style.display = 'none';
+        renderMonthlyNewspaper(currentMonthlyIndex, currentMonthlyPage);
+    } else {
+        if (monthlyContainer) monthlyContainer.style.display = 'none';
+        if (archiveContainer) archiveContainer.style.display = 'flex';
+        renderNewsIssue(currentIssueIndex);
+    }
+}
+
+function selectMonthlyIssue(idx) {
+    const parsed = parseInt(idx, 10);
+    if (isNaN(parsed) || parsed < 0 || parsed >= MONTHLY_ISSUES.length) return;
+    currentMonthlyIndex = parsed;
+    currentMonthlyPage = 0;
+    renderMonthlyNewspaper(currentMonthlyIndex, currentMonthlyPage);
+}
+
+function setMonthlyPage(pageIndex, shouldScroll) {
+    const issue = MONTHLY_ISSUES[currentMonthlyIndex];
+    if (!issue || pageIndex < 0 || pageIndex >= issue.pages.length) return;
+    currentMonthlyPage = pageIndex;
+    renderMonthlyNewspaper(currentMonthlyIndex, currentMonthlyPage);
+
+    if (shouldScroll) {
+        const bar = document.querySelector('.news-edition-bar');
+        if (bar) {
+            const top = bar.getBoundingClientRect().top + window.scrollY - 70;
+            window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+        }
+    }
+}
+
+function changeMonthlyPage(step) {
+    setMonthlyPage(currentMonthlyPage + step, true);
+}
+
+function renderMonthlyNewspaper(issueIdx, pageIdx) {
+    const container = document.getElementById('monthly-news-container');
+    if (!container || !MONTHLY_ISSUES.length) return;
+
+    const safeIssueIdx = Math.max(0, Math.min(issueIdx, MONTHLY_ISSUES.length - 1));
+    const issue = MONTHLY_ISSUES[safeIssueIdx];
+    const safePageIdx = Math.max(0, Math.min(pageIdx, issue.pages.length - 1));
+    currentMonthlyIndex = safeIssueIdx;
+    currentMonthlyPage = safePageIdx;
+
+    const page = issue.pages[safePageIdx];
+    const totalPages = issue.pages.length;
+
+    // Синхронизируем выпадающий список и верхний счётчик страниц
+    const selectEl = document.getElementById('monthly-issue-select');
+    if (selectEl) {
+        if (selectEl.options.length !== MONTHLY_ISSUES.length) {
+            selectEl.innerHTML = MONTHLY_ISSUES.map((iss, i) =>
+                `<option value="${i}">${iss.title}</option>`
+            ).join('');
+        }
+        selectEl.value = String(safeIssueIdx);
+    }
+
+    const topIndicator = document.getElementById('news-topbar-page-indicator');
+    const topPrev = document.getElementById('news-topbar-page-prev');
+    const topNext = document.getElementById('news-topbar-page-next');
+    if (topIndicator) topIndicator.textContent = `Стр. ${safePageIdx + 1} / ${totalPages}`;
+    if (topPrev) topPrev.disabled = (safePageIdx <= 0);
+    if (topNext) topNext.disabled = (safePageIdx >= totalPages - 1);
+
+    let pageButtonsHtml = '';
+    for (let i = 0; i < totalPages; i++) {
+        const activeClass = (i === safePageIdx) ? ' active' : '';
+        pageButtonsHtml += `<button class="monthly-page-btn${activeClass}" onclick="setMonthlyPage(${i}, true)">${i + 1}</button>`;
+    }
+
+    const nextActionBtn = (safePageIdx < totalPages - 1)
+        ? `<button class="monthly-page-btn" onclick="changeMonthlyPage(1)">Следующая стр. &#8594;</button>`
+        : `<button class="monthly-page-btn" onclick="switchNewsMode('archive')" title="Перейти к архиву прошлых выпусков">Архив №1–№7 &#8594;</button>`;
+
+    container.innerHTML = `
+        <div class="monthly-newspaper-wrap">
+            <article class="monthly-sheet monthly-sheet--p${safePageIdx + 1}" data-page="${safeIssueIdx}-${safePageIdx}">
+                <div class="monthly-bg-layer">
+                    <img class="monthly-bg-img" src="${page.bgImage}" alt="" style="object-position: ${page.bgPosition || 'center center'};">
+                </div>
+                <div class="monthly-paper-wash"></div>
+
+                <div class="monthly-sheet-inner">
+                    <div class="monthly-meta-row">
+                        <span>${page.metaLeft}</span>
+                        <span>${page.metaRight}</span>
+                    </div>
+
+                    <header class="monthly-masthead">
+                        <h3 class="monthly-masthead-title">${page.mastheadTitle}</h3>
+                        <div class="monthly-masthead-subbar">${page.mastheadSub}</div>
+                    </header>
+
+                    ${page.html}
+                </div>
+
+                <footer class="monthly-sheet-footer">
+                    <div class="monthly-footer-note">${page.footerNote}</div>
+                    <div class="monthly-pagination">
+                        <button class="monthly-page-btn" onclick="changeMonthlyPage(-1)" ${safePageIdx <= 0 ? 'disabled' : ''}>&#8592; Назад</button>
+                        ${pageButtonsHtml}
+                        ${nextActionBtn}
+                    </div>
+                </footer>
+            </article>
+        </div>
+    `;
+}
 
 function renderNewsIssue(index) {
     if (index < 0 || index >= NEWS_ISSUES.length) return;
@@ -666,10 +928,18 @@ function renderNewsIssue(index) {
     const issue = NEWS_ISSUES[index];
     
     // Update header
-    document.getElementById('news-issue-number').innerText = `Еженедельный вестник картонного мира • Выпуск №${issue.issueNumber} • ${issue.date}`;
+    document.getElementById('news-issue-number').innerText = `Архив еженедельника • Выпуск №${issue.issueNumber} • ${issue.date}`;
     
     // Update body content
     document.getElementById('news-body').innerHTML = issue.html;
+    
+    // Update Archive quick pills
+    const pillsContainer = document.getElementById('news-archive-pills');
+    if (pillsContainer) {
+        pillsContainer.innerHTML = NEWS_ISSUES.map((iss, i) =>
+            `<button class="news-archive-pill${i === index ? ' active' : ''}" onclick="renderNewsIssue(${i})">№${iss.issueNumber}</button>`
+        ).join('');
+    }
     
     // Update Telegram Widget (if the issue has it)
     const tgContainer = document.getElementById('news-tg-container');
@@ -761,8 +1031,11 @@ function changeQuoteSlide(direction) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    if (document.getElementById('news-body')) {
-        renderNewsIssue(0); // 0 is always the latest issue
+    if (document.getElementById('monthly-news-container')) {
+        switchNewsMode('monthly');
+        startNewsSliderTimer();
+    } else if (document.getElementById('news-body')) {
+        renderNewsIssue(0); // fallback for legacy
         startNewsSliderTimer();
     }
 });

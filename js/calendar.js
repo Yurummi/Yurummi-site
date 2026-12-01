@@ -169,6 +169,8 @@ function _renderDayCell(year, month, day, todayStr, index, firstDay) {
     const periodEvent = _findPeriodEvent(index.periods, dateStr);
     const streamEvent = index.byDate[dateStr];
     const isOctober   = (month === 9);
+    const isWinter    = (month === 11 || month === 0 || month === 1);
+    const isNewYearEve = (month === 11 && day === 31);
 
     // Вычисляем координаты ячейки в сетке для эффекта блика
     const positionIndex = firstDay + (day - 1);
@@ -198,6 +200,19 @@ function _renderDayCell(year, month, day, todayStr, index, firstDay) {
             content += '<div class="spooky-stamp" title="Хеллоуин">' + stamp + '</div>';
         } else {
             classes += ' october-cell';
+        }
+    }
+
+    // Зимнее оформление для Декабря, Января и Февраля
+    if (isWinter) {
+        classes += ' winter-cell';
+        if (isNewYearEve) {
+            classes += ' newyear-eve';
+            content += '<div class="winter-stamp winter-stamp--nye" title="Канун Нового Года">🎄</div>';
+        } else {
+            const WINTER_STAMPS = ['❄️', '❅', '❆'];
+            const wStamp = WINTER_STAMPS[day % WINTER_STAMPS.length];
+            content += '<div class="winter-stamp" aria-hidden="true">' + wStamp + '</div>';
         }
     }
 
@@ -348,15 +363,19 @@ function renderCalendar() {
     const year  = _calendarDate.getFullYear();
     const month = _calendarDate.getMonth();
     const isOctober = (month === 9);
+    const isWinter  = (month === 11 || month === 0 || month === 1);
 
-    // Добавляем или убираем хеллоуинскую тему обёртки
+    // Добавляем или убираем сезонные темы обёртки
     const calendarWrapper = document.querySelector('.calendar-wrapper');
     if (calendarWrapper) {
         calendarWrapper.classList.toggle('halloween-theme', isOctober);
+        calendarWrapper.classList.toggle('winter-theme', isWinter);
     }
 
     if (isOctober) {
         monthYearEl.innerHTML = '<span class="hw-spiderweb">🕸️</span> <span class="hw-title">Октябрь ' + year + '</span> <span class="hw-pumpkin">🎃</span>';
+    } else if (isWinter) {
+        monthYearEl.innerHTML = '<span class="winter-flake">❄️</span> <span class="winter-title">' + MONTH_NAMES[month] + ' ' + year + '</span> <span class="winter-flake winter-flake--delay">❄️</span>';
     } else {
         monthYearEl.innerText = MONTH_NAMES[month] + ' ' + year;
     }

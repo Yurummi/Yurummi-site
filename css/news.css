@@ -1,0 +1,899 @@
+/* ==========================================
+   СЕКЦИЯ НОВОСТЕЙ — ЕЖЕМЕСЯЧНИК И АРХИВ
+   ========================================== */
+
+/* Верхняя панель выбора: Ежемесячник / Архив */
+.news-edition-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    max-width: 980px;
+    margin: 0 auto 22px;
+    padding: 12px 18px;
+    background: rgba(24, 24, 28, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+.news-mode-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.news-mode-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #cbd5e1;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+}
+
+.news-mode-btn:hover {
+    background: rgba(255, 255, 255, 0.09);
+    color: #ffffff;
+}
+
+.news-mode-btn.active {
+    background: rgba(255, 51, 133, 0.16);
+    border-color: #ff3385;
+    color: #ffffff;
+    box-shadow: 0 0 14px rgba(255, 51, 133, 0.25);
+}
+
+.news-edition-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.news-issue-select-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.news-issue-select-label {
+    font-size: 12.5px;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    font-weight: 600;
+}
+
+.news-issue-select {
+    background: #111115;
+    color: #f8fafc;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 7px;
+    padding: 6px 12px;
+    font-size: 13.5px;
+    font-family: inherit;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.news-issue-select:hover,
+.news-issue-select:focus {
+    border-color: #ff3385;
+}
+
+.news-topbar-pages {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 4px 8px;
+}
+
+.news-topbar-page-btn {
+    background: transparent;
+    border: none;
+    color: #e2e8f0;
+    cursor: pointer;
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-size: 13px;
+    font-weight: 700;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.news-topbar-page-btn:hover:not(:disabled) {
+    background: rgba(255, 51, 133, 0.2);
+    color: #fff;
+}
+
+.news-topbar-page-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.news-topbar-page-indicator {
+    font-size: 13px;
+    color: #e2e8f0;
+    font-weight: 600;
+    padding: 0 4px;
+    white-space: nowrap;
+}
+
+/* ==========================================
+   НОВЫЙ ФОРМАТ: ЕЖЕМЕСЯЧНАЯ ГАЗЕТА (ЛИСТ)
+   ========================================== */
+.monthly-newspaper-wrap {
+    max-width: 820px;
+    margin: 0 auto;
+}
+
+.monthly-sheet {
+    position: relative;
+    background-color: #161822;
+    color: #f4eee3;
+    border-radius: 6px;
+    padding: 20px 26px 16px;
+    height: 1040px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.72),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+    animation: monthlySheetFade 0.28s ease;
+}
+
+@keyframes monthlySheetFade {
+    from {
+        opacity: 0.45;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Внешняя тонкая печатная рамка внутри листа */
+.monthly-sheet::before {
+    content: '';
+    position: absolute;
+    inset: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    pointer-events: none;
+    z-index: 4;
+}
+
+/* Одна цельная фоновая иллюстрация на весь лист (яркая и чёткая) */
+.monthly-bg-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.monthly-bg-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 1;
+    display: block;
+}
+
+/* Мягкая верхняя и нижняя тонировка только под шапку и футер, не затрагивающая центр и лицо */
+.monthly-paper-wash {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+        linear-gradient(180deg, rgba(11, 13, 21, 0.84) 0%, rgba(11, 13, 21, 0.56) 13%, rgba(11, 13, 21, 0) 20%),
+        linear-gradient(0deg, rgba(11, 13, 21, 0.86) 0%, rgba(11, 13, 21, 0.48) 7%, rgba(11, 13, 21, 0) 13%);
+}
+
+.monthly-sheet-inner {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+/* Верхняя строка метаданных */
+.monthly-meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'PT Serif', 'Georgia', serif;
+    font-size: 11.5px;
+    letter-spacing: 0.5px;
+    color: rgba(244, 238, 227, 0.85);
+    padding-bottom: 5px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+}
+
+.monthly-masthead {
+    text-align: center;
+    padding: 8px 0 6px;
+}
+
+.monthly-masthead-title {
+    font-family: 'Playfair Display', 'Times New Roman', serif;
+    font-weight: 900;
+    font-size: clamp(36px, 5.4vw, 58px);
+    line-height: 0.96;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #ffffff;
+    margin: 0;
+    text-shadow: 0 3px 14px rgba(0, 0, 0, 0.65);
+}
+
+.monthly-sheet--p2 .monthly-masthead-title {
+    font-size: clamp(30px, 4.6vw, 48px);
+}
+
+.monthly-masthead-subbar {
+    margin-top: 7px;
+    padding: 4px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.45);
+    border-bottom: 2px solid rgba(255, 255, 255, 0.65);
+    font-family: 'Playfair Display', 'Times New Roman', serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 2.2px;
+    text-transform: uppercase;
+    color: #f4eee3;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+}
+
+/* Основная сетка газеты: левый высокий куб + правая нижняя зона, верх справа — открытое лицо */
+.monthly-grid {
+    display: grid;
+    grid-template-columns: 42.5% 1fr;
+    gap: 20px;
+    margin-top: 14px;
+    flex: 1;
+    min-height: 0;
+    align-items: stretch;
+}
+
+/* Левый полупрозрачный тёмный блок под статьи */
+.monthly-panel-left {
+    background: rgba(11, 13, 21, 0.74);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 4px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.monthly-col-right {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 0;
+}
+
+/* Свободная прозрачная зона поверх лица персонажа (БЕЗ текста и перекрытий) */
+.monthly-open-face-zone {
+    height: 410px;
+    position: relative;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.monthly-sheet--p2 .monthly-open-face-zone {
+    height: 435px;
+}
+
+.monthly-sheet--p2 .monthly-panel-right-bottom {
+    padding: 12px 15px;
+}
+
+.monthly-sheet--p2 .monthly-mystery-box {
+    margin-top: 8px;
+    padding: 8px 11px;
+}
+
+.monthly-art-zoom-pill {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    background: rgba(11, 13, 21, 0.65);
+    color: #f4eee3;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-family: 'PT Serif', 'Georgia', serif;
+    font-size: 11px;
+    opacity: 0.75;
+    transition: opacity 0.2s ease, background 0.2s ease;
+    pointer-events: none;
+}
+
+.monthly-open-face-zone:hover .monthly-art-zoom-pill {
+    opacity: 1;
+    background: rgba(255, 51, 133, 0.75);
+}
+
+/* Правый нижний полупрозрачный тёмный блок */
+.monthly-panel-right-bottom {
+    background: rgba(11, 13, 21, 0.76);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 4px;
+    padding: 15px 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+/* Журнальный заголовок статьи */
+.monthly-headline {
+    font-family: 'Playfair Display', 'Times New Roman', serif;
+    font-style: italic;
+    font-weight: 900;
+    font-size: 20.5px;
+    line-height: 1.15;
+    color: #ffffff;
+    margin: 0 0 7px 0;
+}
+
+.monthly-headline--sm {
+    font-size: 16.5px;
+    line-height: 1.2;
+    margin-bottom: 6px;
+}
+
+.monthly-kicker {
+    display: inline-block;
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.1px;
+    color: #ff77aa;
+    margin-bottom: 4px;
+}
+
+.monthly-article-p {
+    font-family: 'PT Serif', 'Georgia', serif;
+    font-size: 13.3px;
+    line-height: 1.48;
+    color: #ebe4d8;
+    text-align: justify;
+    margin: 0 0 8px 0;
+    hyphens: auto;
+}
+
+.monthly-article-p:last-child {
+    margin-bottom: 0;
+}
+
+.monthly-dropcap {
+    float: left;
+    font-family: 'Playfair Display', 'Times New Roman', serif;
+    font-weight: 900;
+    font-size: 46px;
+    line-height: 0.82;
+    padding: 4px 8px 0 0;
+    color: #ff5c9c;
+}
+
+.monthly-rule {
+    border: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    margin: 4px 0;
+}
+
+/* Сдвоенный блок внутри правой нижней панели */
+.monthly-subcols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    align-items: start;
+}
+
+.monthly-subcols--photo {
+    grid-template-columns: 44% 1fr;
+    align-items: center;
+}
+
+/* Вклейка с фотографией из Польши */
+.monthly-photo-card {
+    background: #f4eee3;
+    padding: 5px 5px 8px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    cursor: pointer;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.monthly-photo-card:hover {
+    transform: scale(1.03) rotate(-0.8deg);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
+}
+
+.monthly-photo-card img {
+    width: 100%;
+    height: 235px;
+    object-fit: cover;
+    object-position: center 35%;
+    display: block;
+    border: 1px solid rgba(36, 30, 24, 0.2);
+}
+
+.monthly-photo-caption {
+    margin-top: 5px;
+    font-family: 'PT Serif', 'Georgia', serif;
+    font-size: 11px;
+    font-style: italic;
+    color: #2c251f;
+    text-align: center;
+    line-height: 1.25;
+}
+
+.monthly-tg-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 6px;
+    color: #ff85b3;
+    font-family: 'PT Serif', 'Georgia', serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+    border-bottom: 1px dashed rgba(255, 133, 179, 0.75);
+    padding-bottom: 1px;
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.monthly-tg-link:hover {
+    color: #ffffff;
+    border-color: #ffffff;
+}
+
+/* Интригующая секретная врезка для финала 2-й страницы */
+.monthly-mystery-box {
+    margin-top: 10px;
+    padding: 9px 12px;
+    background: rgba(255, 51, 133, 0.12);
+    border: 1px dashed rgba(255, 119, 170, 0.55);
+    border-left: 3px solid #ff5c9c;
+    border-radius: 3px;
+}
+
+.monthly-mystery-box .monthly-headline--sm {
+    color: #ffd6e6;
+    font-size: 15.5px;
+}
+
+.monthly-mystery-box .monthly-article-p {
+    font-size: 12.6px;
+    line-height: 1.42;
+}
+
+/* Нижний колонтитул с перелистыванием страниц */
+.monthly-sheet-footer {
+    position: relative;
+    z-index: 3;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1.5px solid rgba(255, 255, 255, 0.35);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.monthly-footer-note {
+    font-family: 'PT Serif', 'Georgia', serif;
+    font-size: 12px;
+    font-style: italic;
+    color: rgba(244, 238, 227, 0.88);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+.monthly-pagination {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.monthly-page-btn {
+    background: rgba(15, 17, 26, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    color: #f4eee3;
+    font-family: 'PT Serif', 'Georgia', serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 4px 11px;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.18s ease;
+}
+
+.monthly-page-btn:hover:not(:disabled) {
+    background: #ffffff;
+    color: #14161f;
+}
+
+.monthly-page-btn.active {
+    background: #ff3385;
+    border-color: #ff3385;
+    color: #ffffff;
+}
+
+.monthly-page-btn:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+}
+
+@media (max-width: 860px) {
+    .monthly-sheet {
+        height: auto;
+        min-height: 0;
+        padding: 18px 14px 16px;
+    }
+    .monthly-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+    .monthly-open-face-zone {
+        order: -1;
+        height: 240px;
+    }
+    .monthly-bg-img {
+        opacity: 0.45;
+    }
+    .monthly-subcols,
+    .monthly-subcols--photo {
+        grid-template-columns: 1fr;
+    }
+    .monthly-photo-card img {
+        height: 220px;
+    }
+    .news-edition-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .news-edition-controls {
+        justify-content: space-between;
+    }
+}
+
+/* ==========================================
+   АРХИВ (СТАРАЯ ГАЗЕТА — ВЫПУСКИ №1–№7)
+   ========================================== */
+.newspaper-layout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 30px;
+    background: #1c1c1c;
+    border: 2px solid #444;
+    padding: 25px;
+    border-radius: 8px;
+    position: relative;
+    max-width: 980px;
+    margin: 0 auto;
+}
+
+.newspaper-layout::before {
+    content: '';
+    position: absolute;
+    top: 5px; left: 5px; right: 5px; bottom: 5px;
+    border: 1px solid #333;
+    pointer-events: none;
+}
+
+.news-header {
+    width: 100%;
+    text-align: center;
+    border-bottom: 4px double #555;
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+    position: relative;
+}
+
+.news-header h3 {
+    font-family: 'Times New Roman', serif;
+    font-size: 36px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin: 0;
+    color: #e0e0e0;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+}
+
+.news-header p {
+    font-family: monospace;
+    color: #888;
+    font-size: 12px;
+    text-transform: uppercase;
+    margin: 5px 0 0 0;
+}
+
+.news-archive-pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.news-archive-pill {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid #444;
+    color: #aaa;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.news-archive-pill:hover {
+    border-color: #888;
+    color: #fff;
+}
+
+.news-archive-pill.active {
+    background: rgba(255, 51, 133, 0.2);
+    border-color: #ff3385;
+    color: #fff;
+    font-weight: 700;
+}
+
+.news-nav-btn {
+    background: transparent;
+    border: 1px solid #555;
+    color: #ccc;
+    padding: 5px 15px;
+    cursor: pointer;
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 14px;
+    transition: all 0.2s;
+}
+
+.news-nav-btn:hover:not(:disabled) {
+    background: #333;
+    color: #fff;
+}
+
+.news-nav-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.news-col-left {
+    flex: 1 1 400px;
+    border-right: 1px solid #444;
+    padding-right: 30px;
+    font-family: 'Georgia', serif;
+    color: #ccc;
+    line-height: 1.6;
+    text-align: justify;
+}
+
+.news-col-right {
+    flex: 1 1 300px;
+    max-width: 400px;
+}
+
+.dropcap {
+    float: left;
+    font-size: 65px;
+    line-height: 55px;
+    padding-top: 8px;
+    padding-right: 10px;
+    padding-left: 2px;
+    font-family: 'Times New Roman', serif;
+    color: #ff3385;
+}
+
+.news-article-title {
+    font-size: 24px;
+    color: #fff;
+    margin-top: 0;
+    margin-bottom: 15px;
+    border-bottom: 1px solid #444;
+    padding-bottom: 10px;
+    font-family: 'Times New Roman', serif;
+    text-align: left;
+    line-height: 1.3;
+}
+
+#news-tg-container {
+    margin-bottom: 20px;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+    background: #1c242d;
+}
+
+#news-tg-container iframe {
+    margin-left: -48px !important;
+    width: calc(100% + 48px) !important;
+    display: block;
+}
+
+@media (max-width: 768px) {
+    #news-tg-container iframe {
+        margin-left: 0 !important;
+        width: 100% !important;
+    }
+    .news-col-left {
+        border-right: none;
+        padding-right: 0;
+        border-bottom: 1px solid #444;
+        padding-bottom: 20px;
+    }
+    .news-col-right {
+        max-width: 100%;
+    }
+}
+
+.np-row {
+    display: flex;
+    gap: 30px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+}
+.np-col-60 { flex: 6; min-width: 300px; }
+.np-col-40 { flex: 4; min-width: 250px; }
+
+.np-title {
+    font-family: 'Times New Roman', serif;
+    font-size: 24px;
+    margin-top: 0;
+    margin-bottom: 15px;
+    border-bottom: 1px solid #444;
+    padding-bottom: 10px;
+    color: #fff;
+    line-height: 1.3;
+}
+
+.np-text {
+    font-family: 'Georgia', serif;
+    font-size: 16px;
+    line-height: 1.6;
+    text-align: justify;
+    margin-bottom: 15px;
+    color: #ccc;
+}
+
+.np-quote {
+    font-style: italic;
+    padding: 10px 15px;
+    border-left: 4px solid #ff3385;
+    margin: 15px 0;
+    font-size: 15px;
+    color: #ddd;
+    background: #2a2a2a;
+}
+
+.np-slider {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border: 1px solid #999;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e8e4d9;
+}
+
+.np-slide {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+}
+
+.np-slide img {
+    width: 100%; height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.np-slide.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.np-slider-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 10px;
+    box-sizing: border-box;
+    pointer-events: none;
+}
+
+.np-slider-btn {
+    pointer-events: auto;
+    background: rgba(0,0,0,0.4);
+    color: white;
+    border: none;
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+}
+
+.np-slider-btn:hover { background: rgba(0,0,0,0.8); }
+
+.np-slider-dots {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    background: rgba(255,255,255,0.7);
+    padding: 5px 10px;
+    border-radius: 20px;
+}
+
+.np-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: #333;
+    cursor: pointer;
+    opacity: 0.3;
+}
+
+.np-dot.active { opacity: 1; }
+
+.np-image-box {
+    width: 100%; height: auto;
+    border: 1px solid #999;
+    display: block;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.np-image-box:hover {
+    transform: scale(1.02);
+}
+
+.np-image-box img {
+    width: 100%; height: auto;
+    display: block;
+}

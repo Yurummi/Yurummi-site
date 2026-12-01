@@ -1091,6 +1091,227 @@
         font-size: 20px;
     }
 }
+
+/* ==========================================
+   ЗИМНЯЯ ТЕМА — ДЕКАБРЬ, ЯНВАРЬ, ФЕВРАЛЬ
+   ========================================== */
+.calendar-wrapper.winter-theme {
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(ellipse at top, #172d4c 0%, #0e1c30 58%, #09111e 100%);
+    border: 2px solid rgba(125, 211, 252, 0.42);
+    box-shadow:
+        0 12px 42px rgba(0, 0, 0, 0.8),
+        0 0 32px rgba(56, 189, 248, 0.16),
+        inset 0 0 40px rgba(186, 230, 253, 0.08);
+    transition: all 0.3s ease;
+}
+
+/* Мягкий падающий снег поверх фона календаря */
+.calendar-wrapper.winter-theme::before {
+    content: "";
+    position: absolute;
+    inset: -60px 0 0 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.45;
+    background-image:
+        radial-gradient(2px 2px at 20px 30px, #ffffff, transparent),
+        radial-gradient(2.5px 2.5px at 90px 110px, #bae6fd, transparent),
+        radial-gradient(1.5px 1.5px at 160px 60px, #e0f2fe, transparent),
+        radial-gradient(2px 2px at 230px 150px, #ffffff, transparent),
+        radial-gradient(3px 3px at 310px 45px, rgba(255, 255, 255, 0.85), transparent),
+        radial-gradient(2px 2px at 410px 130px, #bae6fd, transparent);
+    background-size: 460px 200px;
+    animation: winter-snowfall 14s linear infinite;
+}
+
+/* Иней по верхнему краю шапки */
+.calendar-wrapper.winter-theme::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, rgba(186, 230, 253, 0.85), #ffffff, rgba(186, 230, 253, 0.85), transparent);
+    box-shadow: 0 2px 14px rgba(125, 211, 252, 0.7);
+    pointer-events: none;
+    z-index: 3;
+}
+
+@keyframes winter-snowfall {
+    0% { transform: translateY(0) translateX(0); }
+    50% { transform: translateY(100px) translateX(12px); }
+    100% { transform: translateY(200px) translateX(0); }
+}
+
+.calendar-wrapper.winter-theme .calendar-header,
+.calendar-wrapper.winter-theme .calendar-scroll-wrap {
+    position: relative;
+    z-index: 2;
+}
+
+.calendar-wrapper.winter-theme .calendar-header button {
+    background: rgba(15, 34, 60, 0.88);
+    color: #bae6fd;
+    border: 1.5px solid rgba(125, 211, 252, 0.35);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+    transition: all 0.25s ease;
+}
+
+.calendar-wrapper.winter-theme .calendar-header button:hover {
+    background: rgba(24, 54, 92, 0.95);
+    color: #ffffff;
+    border-color: #7dd3fc;
+    box-shadow: 0 0 15px rgba(56, 189, 248, 0.45);
+    transform: translateY(-2px);
+}
+
+.calendar-wrapper.winter-theme .calendar-header h3 {
+    color: #e0f2fe;
+    text-shadow: 0 0 14px rgba(56, 189, 248, 0.55), 0 0 28px rgba(186, 230, 253, 0.25);
+    letter-spacing: 0.8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.calendar-wrapper.winter-theme .winter-flake {
+    display: inline-block;
+    font-size: 0.9em;
+    filter: drop-shadow(0 0 6px rgba(125, 211, 252, 0.8));
+    animation: winter-flake-float 3.2s ease-in-out infinite;
+}
+
+.calendar-wrapper.winter-theme .winter-flake--delay {
+    animation-delay: 1.6s;
+}
+
+@keyframes winter-flake-float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-2px) rotate(18deg); }
+}
+
+.calendar-wrapper.winter-theme .weekday {
+    color: #7dd3fc;
+}
+
+.calendar-wrapper.winter-theme .weekday:nth-child(6),
+.calendar-wrapper.winter-theme .weekday:nth-child(7) {
+    color: #fda4af;
+}
+
+/* Зимние ячейки */
+.day-cell.winter-cell {
+    background: linear-gradient(155deg, rgba(22, 43, 72, 0.92) 0%, rgba(12, 23, 41, 0.96) 100%);
+    border: 1.5px solid rgba(147, 197, 253, 0.22);
+    box-shadow: inset 0 2px 0 rgba(224, 242, 254, 0.24), 0 4px 12px rgba(0, 0, 0, 0.42);
+    position: relative;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+}
+
+.day-cell.winter-cell .day-number {
+    color: #e0f2fe;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+.day-cell.winter-cell:hover {
+    transform: translateY(-3px);
+    z-index: 12;
+    border-color: rgba(125, 211, 252, 0.72);
+    background: linear-gradient(155deg, rgba(30, 58, 96, 0.96) 0%, rgba(16, 32, 56, 0.98) 100%);
+    box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.42),
+        0 10px 22px rgba(0, 0, 0, 0.65),
+        0 0 18px rgba(56, 189, 248, 0.38);
+}
+
+.winter-stamp {
+    position: absolute;
+    top: 6px;
+    right: 7px;
+    font-size: 13px;
+    line-height: 1;
+    color: #bae6fd;
+    opacity: 0.26;
+    pointer-events: none;
+    user-select: none;
+    transition: opacity 0.25s ease, transform 0.3s ease;
+}
+
+.day-cell.winter-cell:hover .winter-stamp {
+    opacity: 0.85;
+    transform: scale(1.2) rotate(20deg);
+}
+
+/* Сегодняшний день в зимней теме */
+.calendar-wrapper.winter-theme .day-cell.today {
+    border: 2px solid #38bdf8 !important;
+    box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.55),
+        0 0 20px rgba(56, 189, 248, 0.65),
+        inset 0 0 14px rgba(186, 230, 253, 0.25) !important;
+}
+
+/* Ячейки со стримами в зимней теме */
+.day-cell.winter-cell.stream-day {
+    background: linear-gradient(155deg, rgba(25, 54, 92, 0.96) 0%, rgba(14, 30, 56, 0.98) 100%);
+    border-color: rgba(56, 189, 248, 0.55);
+}
+
+.day-cell.winter-cell.stream-day .stream-info {
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    color: #ffffff;
+    border: 1px solid rgba(186, 230, 253, 0.45);
+    box-shadow: 0 3px 10px rgba(2, 132, 199, 0.38);
+}
+
+.day-cell.winter-cell.stream-day .stream-info.special {
+    background: linear-gradient(135deg, #ff3385, #9333ea);
+    border-color: rgba(255, 255, 255, 0.5);
+    box-shadow: 0 0 14px rgba(255, 51, 133, 0.6);
+}
+
+.day-cell.winter-cell.past-stream {
+    opacity: 0.62;
+    filter: saturate(0.75);
+}
+
+/* Канун Нового Года (31 декабря — без даты стрима, но праздничный акцент) */
+.day-cell.winter-cell.newyear-eve {
+    background: radial-gradient(circle at 50% 25%, rgba(36, 72, 114, 0.96) 0%, rgba(13, 25, 45, 0.98) 100%);
+    border-color: rgba(253, 224, 71, 0.48);
+    box-shadow: inset 0 2px 0 rgba(254, 240, 138, 0.35), 0 0 16px rgba(250, 204, 21, 0.18);
+}
+
+.day-cell.winter-cell.newyear-eve .winter-stamp--nye {
+    opacity: 0.9;
+    font-size: 16px;
+    filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.5));
+}
+
+.calendar-wrapper.winter-theme .calendar-mobile-hint {
+    color: #7dd3fc;
+    text-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
+}
+
+.calendar-wrapper.winter-theme .calendar-scroll-wrap {
+    scrollbar-color: #38bdf8 rgba(255, 255, 255, 0.08);
+}
+
+.calendar-wrapper.winter-theme .calendar-scroll-wrap::-webkit-scrollbar-thumb {
+    background: linear-gradient(90deg, #38bdf8, #818cf8);
+    box-shadow: 0 0 6px rgba(56, 189, 248, 0.55);
+}
+
+@media (max-width: 600px) {
+    .winter-stamp {
+        font-size: 11px;
+        top: 3px;
+        right: 4px;
+    }
+}
 /* ==========================================
    СКРОЛЛ-ОБЁРТКА СЕТКИ КАЛЕНДАРЯ (МОБИЛЬНАЯ ВЕРСИЯ)
    ========================================== */

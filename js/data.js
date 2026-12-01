@@ -254,11 +254,12 @@ const STREAMS_LIST = [
 
     // Ноябрь 2026
     { date: '2026-11-26', time: '20:00', text: 'Тестовый стрим', isSpecial: true, isCanceled: false },
+    { date: '2026-11-29', time: '03:00', text: 'Стрим', isSpecial: false, isCanceled: false },
 
     // Декабрь 2026 (Вт, Сб — 20:00; Чт — 10:00)
     { date: '2026-12-01', time: '20:00', text: 'Стрим', isSpecial: false, isCanceled: false },
     { date: '2026-12-03', time: '10:00', text: 'Стрим', isSpecial: false, isCanceled: false },
-    { date: '2026-12-05', time: '20:00', text: 'Стрим', isSpecial: false, isCanceled: false },
+    { date: '2026-12-04', time: '20:00', text: 'Стрим', isSpecial: false, isCanceled: false },
     { date: '2026-12-08', time: '20:00', text: 'Стрим', isSpecial: false, isCanceled: false },
     { date: '2026-12-10', time: '10:00', text: 'Стрим', isSpecial: false, isCanceled: false },
     { date: '2026-12-12', time: '20:00', text: 'Стрим', isSpecial: false, isCanceled: false },
@@ -268,8 +269,6 @@ const STREAMS_LIST = [
     { date: '2026-12-22', time: '20:00', text: 'Стрим', isSpecial: false, isCanceled: false },
     { date: '2026-12-24', time: '10:00', text: 'Стрим', isSpecial: false, isCanceled: false },
     { date: '2026-12-26', time: '20:00', text: 'Стрим', isSpecial: false, isCanceled: false },
-    { date: '2026-12-29', time: '20:00', text: 'Стрим', isSpecial: false, isCanceled: false },
-    { date: '2026-12-31', time: '10:00', text: 'Стрим', isSpecial: false, isCanceled: false },
 
     // Периодические события
     { startDate: '2026-07-06', endDate: '2026-07-17', text: 'ОТПУСК 🌴', type: 'vacation' },
