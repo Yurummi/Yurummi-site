@@ -153,14 +153,6 @@ const ALL_SLIDES = [
         url: 'https://t.me/yurummiyt/728'
     },
     {
-        file: 'img/fanarts/СПИНА.webp',
-        badgeStyle: 'pink',
-        badgeText: '💖 АРТ',
-        textMain: 'Фан арт от Маку',
-        textAuthor: '@Maku_q',
-        url: 'https://t.me/maku_qq'
-    },
-    {
         file: 'img/slider/Ютубоснова.webp',
         badgeStyle: 'none',
         badgeText: '',
