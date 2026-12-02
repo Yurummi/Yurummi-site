@@ -25,6 +25,15 @@ const isMediaHubVisible = (typeof window !== 'undefined') && (
 
 const ALL_SLIDES = [
     {
+        file: 'img/fanarts/сплю с синеманролом блюр.webp',
+        badgeStyle: 'pink',
+        badgeText: '🎨 ФАН-АРТ',
+        textMain: 'Сонный Юрумми',
+        authorPrefix: '💖',
+        textAuthor: '@Maku_q',
+        url: 'https://t.me/maku_qq'
+    },
+    {
         file: 'img/arts/Тутр др 0.1.webp',
         badgeStyle: 'pink',
         badgeText: '🎨 АРТ',
