@@ -305,11 +305,15 @@
     }
 
     // ==========================================
-    // 3. ИНТЕРАКТИВНЫЙ СНЕГОВИК (ПИНАЕМ ДО РАСПАДА)
+    // 3. ИНТЕРАКТИВНЫЙ СНЕГОВИК (С МЕГА-СТАДИЕЙ И РАЗЛЁТОМ)
     // ==========================================
     function initKickableSnowman(spawnBurstFn) {
-        const MAX_HITS = 5;
         const RESPAWN_DELAY_MS = 4500;
+        const PHASE2_TRIGGER_HIT = 3;
+
+        function rollMaxHits() {
+            return 4 + Math.floor(Math.random() * 4); // от 4 до 7 ударов
+        }
 
         const wrap = document.createElement('div');
         wrap.id = 'ny-snowman';
@@ -322,41 +326,63 @@
 
         wrap.innerHTML =
             '<div class="ny-sm-bubble" id="ny-sm-bubble"></div>' +
-            '<svg class="ny-snowman-svg" viewBox="0 0 90 120" xmlns="http://www.w3.org/2000/svg">' +
-                '<ellipse cx="45" cy="112" rx="28" ry="6" fill="rgba(186, 230, 253, 0.25)"/>' +
+            '<div class="ny-sm-hp-bar" id="ny-sm-hp-bar" aria-hidden="true"></div>' +
+            '<svg class="ny-snowman-svg" viewBox="0 0 96 124" xmlns="http://www.w3.org/2000/svg">' +
+                '<ellipse cx="48" cy="115" rx="30" ry="6.5" fill="rgba(186, 230, 253, 0.28)"/>' +
                 '<g class="ny-sm-part ny-sm-base">' +
-                    '<circle cx="45" cy="92" r="21" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>' +
-                    '<circle cx="45" cy="87" r="2.2" fill="#1e293b"/>' +
-                    '<circle cx="45" cy="96" r="2.2" fill="#1e293b"/>' +
+                    '<circle cx="48" cy="94" r="22" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>' +
+                    '<circle cx="48" cy="89" r="2.3" fill="#1e293b"/>' +
+                    '<circle cx="48" cy="98" r="2.3" fill="#1e293b"/>' +
                 '</g>' +
-                '<g class="ny-sm-part ny-sm-arm-l">' +
-                    '<path d="M27 65 L10 53 M16 57 L12 49" stroke="#78350f" stroke-width="3" stroke-linecap="round" fill="none"/>' +
+                /* Обычные ручки-веточки */
+                '<g class="ny-sm-part ny-sm-normal-only ny-sm-arm-l">' +
+                    '<path d="M29 67 L10 54 M17 59 L12 50" stroke="#78350f" stroke-width="3.2" stroke-linecap="round" fill="none"/>' +
                 '</g>' +
-                '<g class="ny-sm-part ny-sm-arm-r">' +
-                    '<path d="M63 65 L80 53 M74 57 L78 49" stroke="#78350f" stroke-width="3" stroke-linecap="round" fill="none"/>' +
+                '<g class="ny-sm-part ny-sm-normal-only ny-sm-arm-r">' +
+                    '<path d="M67 67 L86 54 M79 59 L84 50" stroke="#78350f" stroke-width="3.2" stroke-linecap="round" fill="none"/>' +
+                '</g>' +
+                /* Мега-руки (бицепсы) для 2-й стадии */
+                '<g class="ny-sm-part ny-sm-mega-only ny-sm-muscle-l">' +
+                    '<path d="M28 63 C14 63 8 54 11 44 C13 39 20 40 20 46 C20 51 24 53 29 53" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" stroke-linejoin="round"/>' +
+                    '<circle cx="14.5" cy="43" r="5" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>' +
+                '</g>' +
+                '<g class="ny-sm-part ny-sm-mega-only ny-sm-muscle-r">' +
+                    '<path d="M68 63 C82 63 88 54 85 44 C83 39 76 40 76 46 C76 51 72 53 67 53" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" stroke-linejoin="round"/>' +
+                    '<circle cx="81.5" cy="43" r="5" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>' +
                 '</g>' +
                 '<g class="ny-sm-part ny-sm-torso">' +
-                    '<circle cx="45" cy="65" r="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>' +
-                    '<circle cx="45" cy="64" r="2" fill="#1e293b"/>' +
-                    '<circle cx="45" cy="72" r="2" fill="#1e293b"/>' +
-                    '<path d="M31 53 Q45 58 59 53 L58 59 Q45 64 32 59 Z" fill="#ff3385"/>' +
-                    '<path d="M51 56 L58 68 L52 70 L47 58 Z" fill="#e11d74"/>' +
+                    '<circle cx="48" cy="67" r="17" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>' +
+                    '<circle cx="48" cy="66" r="2.1" fill="#1e293b"/>' +
+                    '<circle cx="48" cy="74" r="2.1" fill="#1e293b"/>' +
+                    '<path d="M33 54 Q48 59.5 63 54 L62 60.5 Q48 65.5 34 60.5 Z" fill="#ff3385"/>' +
+                    '<path d="M55 57 L62 70 L56 72 L51 59 Z" fill="#e11d74"/>' +
                 '</g>' +
                 '<g class="ny-sm-part ny-sm-head">' +
-                    '<circle cx="45" cy="40" r="13" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>' +
-                    '<circle cx="40.5" cy="37" r="1.9" fill="#0f172a"/>' +
-                    '<circle cx="49.5" cy="37" r="1.9" fill="#0f172a"/>' +
-                    '<ellipse cx="36.5" cy="41.5" rx="2.3" ry="1.4" fill="#ff66b2" opacity="0.65"/>' +
-                    '<ellipse cx="53.5" cy="41.5" rx="2.3" ry="1.4" fill="#ff66b2" opacity="0.65"/>' +
-                    '<polygon points="45,39 56,41.5 45,44" fill="#f97316"/>' +
-                    '<path d="M40.5 46 Q45 49.5 49.5 46" fill="none" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round"/>' +
-                    '<path class="ny-sm-cracks" d="M37 33 L41 39 L38 44 M50 45 L46 50 M38 61 L43 68 L40 74" fill="none" stroke="#64748b" stroke-width="1.3" stroke-linecap="round"/>' +
+                    '<circle cx="48" cy="41" r="13.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>' +
+                    /* Повязка бойца для Мега-стадии */
+                    '<g class="ny-sm-mega-only">' +
+                        '<path d="M34.5 34 Q48 36 61.5 34 L61 37.5 Q48 39.5 35 37.5 Z" fill="#ff3385"/>' +
+                        '<path d="M61 35.5 L69 32 L67 36.5 Z" fill="#e11d74"/>' +
+                        '<path d="M61 37 L69 39 L65 41 Z" fill="#be185d"/>' +
+                    '</g>' +
+                    '<circle cx="43.5" cy="39" r="2" fill="#0f172a"/>' +
+                    '<circle cx="52.5" cy="39" r="2" fill="#0f172a"/>' +
+                    /* Суровые брови в Мега-стадии */
+                    '<g class="ny-sm-mega-only">' +
+                        '<path d="M40 35.5 L46 37.8 M56 35.5 L50 37.8" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>' +
+                    '</g>' +
+                    '<ellipse cx="39" cy="43.5" rx="2.4" ry="1.5" fill="#ff66b2" opacity="0.65"/>' +
+                    '<ellipse cx="57" cy="43.5" rx="2.4" ry="1.5" fill="#ff66b2" opacity="0.65"/>' +
+                    '<polygon points="48,40.5 59.5,43 48,45.5" fill="#f97316"/>' +
+                    '<path class="ny-sm-normal-only" d="M43 48 Q48 51.5 53 48" fill="none" stroke="#0f172a" stroke-width="1.9" stroke-linecap="round"/>' +
+                    '<path class="ny-sm-mega-only" d="M43.5 49.5 Q48 47 52.5 49.5" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>' +
+                    '<path class="ny-sm-cracks" d="M39 34 L43 40 L40 46 M53 46 L49 52 M40 62 L45 70 L42 77 M54 64 L50 71" fill="none" stroke="#64748b" stroke-width="1.4" stroke-linecap="round"/>' +
                 '</g>' +
                 '<g class="ny-sm-part ny-sm-hat">' +
-                    '<rect x="34" y="13" width="22" height="17" rx="4" fill="#ffb020" stroke="#181410" stroke-width="1.8"/>' +
-                    '<rect x="39" y="18" width="2.8" height="6" rx="1.4" fill="#181410"/>' +
-                    '<rect x="48.2" y="18" width="2.8" height="6" rx="1.4" fill="#181410"/>' +
-                    '<path d="M42.5 25.5 Q45 27.5 47.5 25.5" fill="none" stroke="#181410" stroke-width="1.6" stroke-linecap="round"/>' +
+                    '<rect x="36.5" y="13" width="23" height="17.5" rx="4.2" fill="#ffb020" stroke="#181410" stroke-width="1.8"/>' +
+                    '<rect x="41.8" y="18" width="2.9" height="6.2" rx="1.4" fill="#181410"/>' +
+                    '<rect x="51.3" y="18" width="2.9" height="6.2" rx="1.4" fill="#181410"/>' +
+                    '<path d="M45.2 26 Q48 28 50.8 26" fill="none" stroke="#181410" stroke-width="1.6" stroke-linecap="round"/>' +
                 '</g>' +
             '</svg>' +
             '<button type="button" class="ny-sm-rebuild" id="ny-sm-rebuild">❄️ Слепить заново</button>';
@@ -365,21 +391,72 @@
 
         const svgEl = wrap.querySelector('.ny-snowman-svg');
         const bubbleEl = wrap.querySelector('#ny-sm-bubble');
+        const hpBarEl = wrap.querySelector('#ny-sm-hp-bar');
         const rebuildBtn = wrap.querySelector('#ny-sm-rebuild');
 
-        const KICK_PHRASES = [
-            ['Эй, я вообще-то мирный!', 'Ай! Холодно же!'],
-            ['Полегче с ботинками!!', 'Ты чего пинаешься?!'],
-            ['Ой-ой, пошла трещина...', 'Кажется, шляпа съехала!'],
-            ['НЕЕЕЕТ, Я РАССЫПЛЮСЬ—', 'Пощади, скоро Новый год!']
+        const NORMAL_PHRASES = [
+            ['Эй, я вообще-то мирный!', 'Ай! Холодно же!', 'За что?! Я просто стою тут!', 'Ой! Поаккуратнее с тапками!'],
+            ['Полегче с ботинками!!', 'Ты чего пинаешься?!', 'Хей, коробочка чуть не слетела!', 'Больно вообще-то! ❄️']
         ];
 
+        const MORPH_PHRASES = [
+            'ВСЁ, ТЕРПЕНИЕ ЛОПНУЛО! 💪',
+            'ТЫ РАЗБУДИЛ МЕГА-СНЕГОВИКА! 🔥',
+            'ЛАДНО, ВРУБАЮ ПЛОТНЫЙ РЕЖИМ! 😤',
+            'ТЕПЕРЬ Я НА МАССЕ! Попробуй ещё!'
+        ];
+
+        const MEGA_PHRASES = [
+            'ХА! Даже не поцарапал! 🛡️',
+            'Слишком плотный наст, бро!',
+            'Ты сейчас ногу об меня отобьёшь!',
+            'Ещё держусь! Бесполезно! 💪',
+            'Уф... треснул бицепс, но стою!',
+            'Ну ты упёртый! Почти сломал...'
+        ];
+
+        const BREAK_PHRASES = [
+            '💥 Рассыпался в сугроб!',
+            '💥 Мега-форма не спасла...',
+            '💥 Ладно, твоя взяла! ❄️',
+            '💥 Критический пинок!'
+        ];
+
+        let maxHits = rollMaxHits();
         let hits = 0;
+        let isMega = false;
         let isBroken = false;
         let bubbleTimer = null;
         let respawnTimer = null;
         let debrisList = [];
         let debrisRaf = null;
+        let lastPhrase = '';
+
+        function pickRandomPhrase(list) {
+            if (!list || !list.length) return '';
+            let candidate = list[Math.floor(Math.random() * list.length)];
+            if (list.length > 1 && candidate === lastPhrase) {
+                candidate = list[(list.indexOf(candidate) + 1) % list.length];
+            }
+            lastPhrase = candidate;
+            return candidate;
+        }
+
+        function updateHpBar() {
+            if (!isMega || isBroken) {
+                hpBarEl.innerHTML = '';
+                return;
+            }
+            const megaTotal = Math.max(1, maxHits - PHASE2_TRIGGER_HIT);
+            const megaHitsTaken = Math.max(0, hits - PHASE2_TRIGGER_HIT);
+            const megaRemaining = Math.max(0, megaTotal - megaHitsTaken);
+
+            let html = '';
+            for (let i = 0; i < megaTotal; i++) {
+                html += '<span class="ny-sm-hp-pip' + (i >= megaRemaining ? ' lost' : '') + '"></span>';
+            }
+            hpBarEl.innerHTML = html;
+        }
 
         function showBubble(text, duration) {
             bubbleEl.textContent = text;
@@ -395,17 +472,54 @@
             const originX = rect.left + rect.width / 2;
             const originY = rect.top + rect.height / 2;
 
-            const pieces = [
-                { w: 28, h: 28, vx: -4.2, vy: -9.5, vr: -9, svg: '<svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="15" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><circle cx="12" cy="14" r="2" fill="#0f172a"/><circle cx="22" cy="14" r="2" fill="#0f172a"/><path d="M12 22 Q17 19 22 22" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/></svg>' },
-                { w: 34, h: 34, vx: 3.8, vy: -7.5, vr: 7, svg: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/><path d="M4 10 Q20 15 36 10 L35 16 Q20 21 5 16 Z" fill="#ff3385"/></svg>' },
-                { w: 42, h: 42, vx: -1.8, vy: -5.2, vr: -5, svg: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/><circle cx="24" cy="19" r="2.4" fill="#1e293b"/><circle cx="24" cy="29" r="2.4" fill="#1e293b"/></svg>' },
-                { w: 24, h: 20, vx: 1.6, vy: -11.5, vr: 13, svg: '<svg viewBox="0 0 28 22"><rect x="2" y="2" width="24" height="18" rx="4" fill="#ffb020" stroke="#181410" stroke-width="2"/><rect x="8" y="7" width="3" height="6" rx="1.5" fill="#181410"/><rect x="17" y="7" width="3" height="6" rx="1.5" fill="#181410"/></svg>' },
-                { w: 16, h: 8, vx: 6.2, vy: -8.8, vr: 16, svg: '<svg viewBox="0 0 20 10"><polygon points="2,2 18,5 2,8" fill="#f97316"/></svg>' },
-                { w: 22, h: 16, vx: -6.0, vy: -8.2, vr: -15, svg: '<svg viewBox="0 0 26 18"><path d="M24 16 L4 4 M11 8 L7 1" stroke="#78350f" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>' },
-                { w: 22, h: 16, vx: 5.5, vy: -6.5, vr: 14, svg: '<svg viewBox="0 0 26 18"><path d="M2 16 L22 4 M15 8 L19 1" stroke="#78350f" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>' }
+            // Разные стили разлёта: фонтан, сильный отброс вправо, обвал, снежный вихрь
+            const MODES = ['fountain', 'knockback', 'collapse', 'cyclone'];
+            const mode = MODES[Math.floor(Math.random() * MODES.length)];
+
+            const basePieces = [
+                { w: 30, h: 30, svg: '<svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="15" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><circle cx="12" cy="14" r="2" fill="#0f172a"/><circle cx="22" cy="14" r="2" fill="#0f172a"/><path d="M12 22 Q17 19 22 22" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/></svg>' },
+                { w: 38, h: 38, svg: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/><path d="M4 10 Q20 15 36 10 L35 16 Q20 21 5 16 Z" fill="#ff3385"/></svg>' },
+                { w: 46, h: 46, svg: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/><circle cx="24" cy="19" r="2.4" fill="#1e293b"/><circle cx="24" cy="29" r="2.4" fill="#1e293b"/></svg>' },
+                { w: 26, h: 22, svg: '<svg viewBox="0 0 28 22"><rect x="2" y="2" width="24" height="18" rx="4" fill="#ffb020" stroke="#181410" stroke-width="2"/><rect x="8" y="7" width="3" height="6" rx="1.5" fill="#181410"/><rect x="17" y="7" width="3" height="6" rx="1.5" fill="#181410"/></svg>' },
+                { w: 18, h: 9, svg: '<svg viewBox="0 0 20 10"><polygon points="2,2 18,5 2,8" fill="#f97316"/></svg>' },
+                { w: 26, h: 18, svg: '<svg viewBox="0 0 26 18"><path d="M24 16 L4 4 M11 8 L7 1" stroke="#78350f" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>' },
+                { w: 26, h: 18, svg: '<svg viewBox="0 0 26 18"><path d="M2 16 L22 4 M15 8 L19 1" stroke="#78350f" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>' }
             ];
 
-            pieces.forEach(function (spec, idx) {
+            // Добавляем лишние снежные комки и повязку для Мега-формы
+            const extraSnowballs = 3 + Math.floor(Math.random() * 4);
+            for (let s = 0; s < extraSnowballs; s++) {
+                const sz = 12 + Math.floor(Math.random() * 12);
+                basePieces.push({
+                    w: sz,
+                    h: sz,
+                    svg: '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1.5"/></svg>'
+                });
+            }
+
+            basePieces.forEach(function (spec, idx) {
+                let vx, vy, vr, gravity = 0.48;
+                if (mode === 'fountain') {
+                    vx = (Math.random() - 0.3) * 8.5;
+                    vy = -(8 + Math.random() * 7.5);
+                    vr = (Math.random() - 0.5) * 26;
+                } else if (mode === 'knockback') {
+                    vx = 3.5 + Math.random() * 10.5;
+                    vy = -(4 + Math.random() * 7);
+                    vr = 8 + Math.random() * 14;
+                } else if (mode === 'collapse') {
+                    vx = (Math.random() - 0.45) * 4.5;
+                    vy = -(1.5 + Math.random() * 3.5);
+                    vr = (Math.random() - 0.5) * 14;
+                    gravity = 0.6;
+                } else {
+                    const a = (idx / basePieces.length) * Math.PI * 2;
+                    vx = Math.cos(a) * (4 + Math.random() * 4) + 2;
+                    vy = Math.sin(a) * 4 - 8.5;
+                    vr = (idx % 2 === 0 ? 1 : -1) * (14 + Math.random() * 12);
+                    gravity = 0.36;
+                }
+
                 const el = document.createElement('div');
                 el.className = 'ny-sm-debris';
                 el.style.width = spec.w + 'px';
@@ -417,19 +531,20 @@
 
                 debrisList.push({
                     el: el,
-                    x: originX - spec.w / 2 + (idx - 3) * 4,
-                    y: originY - spec.h / 2 - 8,
-                    vx: spec.vx + (Math.random() - 0.5) * 2.2,
-                    vy: spec.vy - Math.random() * 2,
-                    rot: 0,
-                    vr: spec.vr,
+                    x: originX - spec.w / 2 + (Math.random() - 0.5) * 18,
+                    y: originY - spec.h / 2 + (Math.random() - 0.5) * 16,
+                    vx: vx,
+                    vy: vy,
+                    vr: vr,
+                    rot: Math.random() * 40 - 20,
+                    gravity: gravity,
                     h: spec.h,
                     alpha: 1
                 });
             });
 
             if (typeof spawnBurstFn === 'function') {
-                spawnBurstFn(originX, originY, 26);
+                spawnBurstFn(originX, originY, 32);
             }
 
             let frames = 0;
@@ -441,28 +556,28 @@
 
                 for (let i = debrisList.length - 1; i >= 0; i--) {
                     const d = debrisList[i];
-                    d.vy += 0.48; // гравитация
+                    d.vy += d.gravity;
                     d.x += d.vx;
                     d.y += d.vy;
                     d.rot += d.vr;
 
                     if (d.y + d.h >= floorY) {
                         d.y = floorY - d.h;
-                        d.vy = -d.vy * 0.42;
-                        d.vx *= 0.78;
+                        d.vy = -d.vy * (0.38 + Math.random() * 0.12);
+                        d.vx *= 0.8;
                         d.vr *= 0.65;
                         if (Math.abs(d.vy) < 0.8) d.vy = 0;
                     }
 
                     if (d.x < 4) {
                         d.x = 4;
-                        d.vx = Math.abs(d.vx) * 0.6;
+                        d.vx = Math.abs(d.vx) * 0.65;
                     } else if (d.x > window.innerWidth - 40) {
                         d.x = window.innerWidth - 40;
-                        d.vx = -Math.abs(d.vx) * 0.6;
+                        d.vx = -Math.abs(d.vx) * 0.65;
                     }
 
-                    if (frames > 170) {
+                    if (frames > 175) {
                         d.alpha -= 0.035;
                     }
 
@@ -503,15 +618,18 @@
                 respawnTimer = null;
             }
             clearDebris();
+            maxHits = rollMaxHits();
             hits = 0;
+            isMega = false;
             isBroken = false;
             wrap.dataset.hits = '0';
-            wrap.classList.remove('is-broken', 'is-kicked');
+            wrap.classList.remove('is-broken', 'is-kicked', 'is-mega', 'is-morphing', 'is-damaged-1', 'is-damaged-2', 'is-last-hit');
             wrap.classList.add('is-respawning');
             svgEl.style.opacity = '1';
             svgEl.style.pointerEvents = 'auto';
             rebuildBtn.classList.remove('show');
-            showBubble('Я снова в строю! ⛄', 1700);
+            updateHpBar();
+            showBubble(pickRandomPhrase(['Я снова в строю! ⛄', 'Меня снова слепили!', 'Опять за старое? ❄️']), 1700);
             setTimeout(function () {
                 wrap.classList.remove('is-respawning');
             }, 500);
@@ -526,16 +644,18 @@
 
             const rect = wrap.getBoundingClientRect();
             if (typeof spawnBurstFn === 'function') {
-                spawnBurstFn(rect.left + rect.width / 2, rect.top + rect.height / 2, 10);
+                spawnBurstFn(rect.left + rect.width / 2, rect.top + rect.height / 2, isMega ? 16 : 10);
             }
 
-            if (hits >= MAX_HITS) {
+            // Финальный удар — рассыпается!
+            if (hits >= maxHits) {
                 isBroken = true;
                 wrap.classList.add('is-broken');
                 svgEl.style.opacity = '0';
                 svgEl.style.pointerEvents = 'none';
+                updateHpBar();
                 spawnDebrisExplosion();
-                showBubble('💥 Рассыпался на снежки!', 2200);
+                showBubble(pickRandomPhrase(BREAK_PHRASES), 2200);
                 rebuildBtn.classList.add('show');
 
                 if (respawnTimer) clearTimeout(respawnTimer);
@@ -543,13 +663,38 @@
                 return;
             }
 
-            // Перезапускаем анимацию удара
+            // На 3-м ударе переходит во 2-ю стадию: Мега-плотный снеговик!
+            if (hits === PHASE2_TRIGGER_HIT && !isMega) {
+                isMega = true;
+                wrap.classList.add('is-mega', 'is-morphing');
+                setTimeout(function () {
+                    wrap.classList.remove('is-morphing');
+                }, 500);
+                if (typeof spawnBurstFn === 'function') {
+                    spawnBurstFn(rect.left + rect.width / 2, rect.top + rect.height / 2, 22);
+                }
+                updateHpBar();
+                showBubble(pickRandomPhrase(MORPH_PHRASES), 2000);
+                return;
+            }
+
+            // Обычная анимация отдачи
             wrap.classList.remove('is-kicked');
             void wrap.offsetWidth;
             wrap.classList.add('is-kicked');
 
-            const pool = KICK_PHRASES[hits - 1] || ['Ой!'];
-            showBubble(pool[Math.floor(Math.random() * pool.length)], 1600);
+            if (isMega) {
+                const megaTaken = hits - PHASE2_TRIGGER_HIT;
+                const remaining = maxHits - hits;
+                if (megaTaken >= 1) wrap.classList.add('is-damaged-1');
+                if (megaTaken >= 2) wrap.classList.add('is-damaged-2');
+                if (remaining === 1) wrap.classList.add('is-last-hit');
+                updateHpBar();
+                showBubble(pickRandomPhrase(MEGA_PHRASES), 1700);
+            } else {
+                const pool = NORMAL_PHRASES[hits - 1] || NORMAL_PHRASES[0];
+                showBubble(pickRandomPhrase(pool), 1600);
+            }
         }
 
         wrap.addEventListener('click', handleKick);

@@ -195,20 +195,29 @@ body.seppuku-mode .seppuku-message {
    ========================================== */
 .ny-snowman-wrap {
     position: fixed;
-    left: 14px;
+    left: 16px;
     bottom: 14px;
-    width: 74px;
-    height: 98px;
+    width: 96px;
+    height: 126px;
     z-index: 992;
     cursor: pointer;
     user-select: none;
     -webkit-user-select: none;
     touch-action: manipulation;
-    transition: transform 0.18s ease, opacity 0.25s ease;
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
 }
 
 .ny-snowman-wrap:hover:not(.is-broken) {
     transform: translateY(-2px) scale(1.04);
+}
+
+.ny-snowman-wrap.is-mega {
+    width: 112px;
+    height: 138px;
+}
+
+.ny-snowman-wrap.is-mega .ny-snowman-svg {
+    filter: drop-shadow(0 0 12px rgba(255, 51, 133, 0.55)) drop-shadow(0 8px 16px rgba(0, 0, 0, 0.65));
 }
 
 .ny-snowman-svg {
@@ -229,6 +238,24 @@ body.seppuku-mode .seppuku-message {
     transition: opacity 0.2s ease;
 }
 
+/* Переключение слоёв для Мега-стадии */
+.ny-sm-mega-only {
+    opacity: 0;
+    transform: scale(0.75);
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.ny-snowman-wrap.is-mega .ny-sm-mega-only {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.ny-snowman-wrap.is-mega .ny-sm-normal-only {
+    opacity: 0;
+}
+
 .ny-snowman-wrap[data-hits="2"] .ny-sm-head {
     transform: rotate(-8deg) translate(-1px, 1px);
 }
@@ -236,29 +263,29 @@ body.seppuku-mode .seppuku-message {
     transform: rotate(-14deg) translate(-2px, 0px);
 }
 
-.ny-snowman-wrap[data-hits="3"] .ny-sm-head {
-    transform: rotate(10deg) translate(2px, 2px);
+.ny-snowman-wrap.is-mega .ny-sm-base {
+    transform: scale(1.16, 1.08);
 }
-.ny-snowman-wrap[data-hits="3"] .ny-sm-torso {
-    transform: rotate(-5deg);
+.ny-snowman-wrap.is-mega .ny-sm-torso {
+    transform: scale(1.26, 1.12);
 }
-.ny-snowman-wrap[data-hits="3"] .ny-sm-hat {
-    transform: rotate(18deg) translate(3px, 1px);
+.ny-snowman-wrap.is-mega .ny-sm-head {
+    transform: scale(1.06) translateY(-2px);
 }
-.ny-snowman-wrap[data-hits="3"] .ny-sm-cracks {
-    opacity: 0.65;
+.ny-snowman-wrap.is-mega .ny-sm-hat {
+    transform: translateY(-4px) rotate(-5deg);
 }
 
-.ny-snowman-wrap[data-hits="4"] {
-    animation: ny-sm-tremble 0.14s infinite alternate;
+.ny-snowman-wrap.is-mega.is-damaged-1 .ny-sm-cracks {
+    opacity: 0.45;
 }
-.ny-snowman-wrap[data-hits="4"] .ny-sm-head {
-    transform: rotate(-13deg) translate(-2px, 3px);
+.ny-snowman-wrap.is-mega.is-damaged-2 .ny-sm-cracks {
+    opacity: 0.85;
 }
-.ny-snowman-wrap[data-hits="4"] .ny-sm-torso {
-    transform: rotate(7deg);
+.ny-snowman-wrap.is-mega.is-last-hit {
+    animation: ny-sm-tremble 0.13s infinite alternate;
 }
-.ny-snowman-wrap[data-hits="4"] .ny-sm-cracks {
+.ny-snowman-wrap.is-mega.is-last-hit .ny-sm-cracks {
     opacity: 1;
 }
 
@@ -270,13 +297,24 @@ body.seppuku-mode .seppuku-message {
     100% { transform: scale(1, 1) rotate(0deg); }
 }
 
+@keyframes ny-sm-mega-morph {
+    0%   { transform: scale(0.85); }
+    35%  { transform: scale(1.24, 0.88); }
+    70%  { transform: scale(0.96, 1.12) translateY(-6px); }
+    100% { transform: scale(1) translateY(0); }
+}
+
 @keyframes ny-sm-tremble {
-    0%   { transform: translateX(-1.5px) rotate(-1.5deg); }
-    100% { transform: translateX(1.5px) rotate(1.5deg); }
+    0%   { transform: translateX(-1.8px) rotate(-1.5deg); }
+    100% { transform: translateX(1.8px) rotate(1.5deg); }
 }
 
 .ny-snowman-wrap.is-kicked {
     animation: ny-sm-kick 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ny-snowman-wrap.is-morphing {
+    animation: ny-sm-mega-morph 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .ny-snowman-wrap.is-respawning {
@@ -288,17 +326,55 @@ body.seppuku-mode .seppuku-message {
     100% { transform: scale(1) translateY(0); opacity: 1; }
 }
 
+/* Мини-шкала оставшихся ударов во 2-й стадии */
+.ny-sm-hp-bar {
+    position: absolute;
+    left: 50%;
+    top: -12px;
+    transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(15, 17, 26, 0.9);
+    border: 1px solid rgba(255, 51, 133, 0.55);
+    border-radius: 999px;
+    padding: 3px 7px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+}
+
+.ny-snowman-wrap.is-mega:not(.is-broken) .ny-sm-hp-bar {
+    opacity: 1;
+}
+
+.ny-sm-hp-pip {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #ff3385;
+    box-shadow: 0 0 6px rgba(255, 51, 133, 0.8);
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.ny-sm-hp-pip.lost {
+    background: rgba(255, 255, 255, 0.18);
+    box-shadow: none;
+    transform: scale(0.75);
+}
+
 /* Реплика снеговика */
 .ny-sm-bubble {
     position: absolute;
-    left: 6px;
-    bottom: calc(100% + 6px);
+    left: 4px;
+    bottom: calc(100% + 14px);
     background: rgba(18, 20, 30, 0.94);
     color: #f8fafc;
     border: 1px solid rgba(255, 77, 166, 0.6);
     border-radius: 10px;
-    padding: 5px 10px;
-    font-size: 11.5px;
+    padding: 5px 11px;
+    font-size: 12px;
     font-weight: 700;
     white-space: nowrap;
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
@@ -311,7 +387,7 @@ body.seppuku-mode .seppuku-message {
 .ny-sm-bubble::after {
     content: '';
     position: absolute;
-    left: 16px;
+    left: 20px;
     top: 100%;
     border: 5px solid transparent;
     border-top-color: rgba(255, 77, 166, 0.6);
@@ -331,8 +407,8 @@ body.seppuku-mode .seppuku-message {
     color: #bae6fd;
     border: 1px solid rgba(56, 189, 248, 0.45);
     border-radius: 999px;
-    padding: 4px 10px;
-    font-size: 11px;
+    padding: 5px 12px;
+    font-size: 11.5px;
     font-weight: 700;
     white-space: nowrap;
     cursor: pointer;
@@ -372,8 +448,12 @@ body.seppuku-mode .ny-snowman-wrap {
     .ny-snowman-wrap {
         left: 10px;
         bottom: 12px;
-        width: 68px;
-        height: 92px;
+        width: 76px;
+        height: 100px;
+    }
+    .ny-snowman-wrap.is-mega {
+        width: 88px;
+        height: 110px;
     }
     .ny-sm-bubble {
         font-size: 10.5px;
