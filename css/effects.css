@@ -276,17 +276,22 @@ body.seppuku-mode .seppuku-message {
     transform: translateY(-4px) rotate(-5deg);
 }
 
-.ny-snowman-wrap.is-mega.is-damaged-1 .ny-sm-cracks {
+.ny-snowman-wrap.is-damaged-1 .ny-sm-cracks {
     opacity: 0.45;
 }
-.ny-snowman-wrap.is-mega.is-damaged-2 .ny-sm-cracks {
+.ny-snowman-wrap.is-damaged-2 .ny-sm-cracks {
     opacity: 0.85;
 }
-.ny-snowman-wrap.is-mega.is-last-hit {
+.ny-snowman-wrap.is-last-hit {
     animation: ny-sm-tremble 0.13s infinite alternate;
 }
-.ny-snowman-wrap.is-mega.is-last-hit .ny-sm-cracks {
+.ny-snowman-wrap.is-last-hit .ny-sm-cracks {
     opacity: 1;
+}
+
+.ny-snowman-wrap.is-dodging {
+    transform: translateX(42px) skewX(-7deg) rotate(5deg) !important;
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 @keyframes ny-sm-kick {

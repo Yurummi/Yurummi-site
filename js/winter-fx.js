@@ -305,14 +305,19 @@
     }
 
     // ==========================================
-    // 3. ИНТЕРАКТИВНЫЙ СНЕГОВИК (С МЕГА-СТАДИЕЙ И РАЗЛЁТОМ)
+    // 3. ИНТЕРАКТИВНЫЙ СНЕГОВИК (КЛАССИКА + МЕГА-БОСС + УКЛОНЕНИЕ)
     // ==========================================
     function initKickableSnowman(spawnBurstFn) {
-        const RESPAWN_DELAY_MS = 4500;
-        const PHASE2_TRIGGER_HIT = 3;
+        const RESPAWN_DELAY_MS = 4200;
+        const CLASSIC_NEEDED_FOR_MEGA = 3;
+        const DODGE_CHANCE = 0.07; // 7% шанс уворота
 
-        function rollMaxHits() {
-            return 4 + Math.floor(Math.random() * 4); // от 4 до 7 ударов
+        function rollClassicHits() {
+            return 4 + Math.floor(Math.random() * 3); // от 4 до 6 ударов
+        }
+
+        function rollMegaHits() {
+            return 7 + Math.floor(Math.random() * 3); // от 7 до 9 ударов для босса
         }
 
         const wrap = document.createElement('div');
@@ -395,15 +400,28 @@
         const rebuildBtn = wrap.querySelector('#ny-sm-rebuild');
 
         const NORMAL_PHRASES = [
-            ['Эй, я вообще-то мирный!', 'Ай! Холодно же!', 'За что?! Я просто стою тут!', 'Ой! Поаккуратнее с тапками!'],
-            ['Полегче с ботинками!!', 'Ты чего пинаешься?!', 'Хей, коробочка чуть не слетела!', 'Больно вообще-то! ❄️']
+            'Эй, я вообще-то мирный!',
+            'Ай! Холодно же!',
+            'За что?! Я просто стою тут!',
+            'Ой! Поаккуратнее с тапками!',
+            'Полегче с ботинками!!',
+            'Ты чего пинаешься?!',
+            'Хей, коробочка чуть не слетела!',
+            'Больно вообще-то! ❄️',
+            'Ой-ой, пошла трещина...',
+            'Я же просто декор!!'
         ];
 
-        const MORPH_PHRASES = [
-            'ВСЁ, ТЕРПЕНИЕ ЛОПНУЛО! 💪',
-            'ТЫ РАЗБУДИЛ МЕГА-СНЕГОВИКА! 🔥',
-            'ЛАДНО, ВРУБАЮ ПЛОТНЫЙ РЕЖИМ! 😤',
-            'ТЕПЕРЬ Я НА МАССЕ! Попробуй ещё!'
+        const LAST_HIT_PHRASES = [
+            'НЕЕЕЕТ, Я ЩАС РАССЫПЛЮСЬ—',
+            'Пощади, скоро Новый год! 😭',
+            'Последняя снежинка осталась...'
+        ];
+
+        const MEGA_SPAWN_PHRASES = [
+            '😤 ТЫ СЛОМАЛ ТРЁХ БРАТЬЕВ! ПОГОВОРИМ?!',
+            '💪 МЕГА-СНЕГОВИК ВЫШЕЛ НА ЗАЩИТУ!',
+            '🔥 ХВАТИТ ОБИЖАТЬ МАЛЕНЬКИХ!'
         ];
 
         const MEGA_PHRASES = [
@@ -412,22 +430,33 @@
             'Ты сейчас ногу об меня отобьёшь!',
             'Ещё держусь! Бесполезно! 💪',
             'Уф... треснул бицепс, но стою!',
-            'Ну ты упёртый! Почти сломал...'
+            'Ну ты упёртый! Бей сильнее!',
+            'Мега-снег так просто не сдаётся!'
+        ];
+
+        const DODGE_PHRASES = [
+            '💨 Мимо! Не попал!',
+            '😜 Увернулся! Слишком медленно!',
+            '💨 Ловкий шаг в сторону!',
+            '❄️ Эй, косой!'
         ];
 
         const BREAK_PHRASES = [
             '💥 Рассыпался в сугроб!',
-            '💥 Мега-форма не спасла...',
             '💥 Ладно, твоя взяла! ❄️',
-            '💥 Критический пинок!'
+            '💥 Критический пинок!',
+            '💥 Ох... развалился на комки!'
         ];
 
-        let maxHits = rollMaxHits();
+        let classicBreaks = 0;
+        let maxHits = rollClassicHits();
         let hits = 0;
         let isMega = false;
         let isBroken = false;
+        let isDodging = false;
         let bubbleTimer = null;
         let respawnTimer = null;
+        let dodgeTimer = null;
         let debrisList = [];
         let debrisRaf = null;
         let lastPhrase = '';
@@ -447,13 +476,10 @@
                 hpBarEl.innerHTML = '';
                 return;
             }
-            const megaTotal = Math.max(1, maxHits - PHASE2_TRIGGER_HIT);
-            const megaHitsTaken = Math.max(0, hits - PHASE2_TRIGGER_HIT);
-            const megaRemaining = Math.max(0, megaTotal - megaHitsTaken);
-
+            const remaining = Math.max(0, maxHits - hits);
             let html = '';
-            for (let i = 0; i < megaTotal; i++) {
-                html += '<span class="ny-sm-hp-pip' + (i >= megaRemaining ? ' lost' : '') + '"></span>';
+            for (let i = 0; i < maxHits; i++) {
+                html += '<span class="ny-sm-hp-pip' + (i >= remaining ? ' lost' : '') + '"></span>';
             }
             hpBarEl.innerHTML = html;
         }
@@ -617,27 +643,75 @@
                 clearTimeout(respawnTimer);
                 respawnTimer = null;
             }
+            if (dodgeTimer) {
+                clearTimeout(dodgeTimer);
+                dodgeTimer = null;
+            }
             clearDebris();
-            maxHits = rollMaxHits();
             hits = 0;
-            isMega = false;
             isBroken = false;
+            isDodging = false;
+
+            if (classicBreaks >= CLASSIC_NEEDED_FOR_MEGA) {
+                isMega = true;
+                maxHits = rollMegaHits();
+                classicBreaks = 0;
+            } else {
+                isMega = false;
+                maxHits = rollClassicHits();
+            }
+
             wrap.dataset.hits = '0';
-            wrap.classList.remove('is-broken', 'is-kicked', 'is-mega', 'is-morphing', 'is-damaged-1', 'is-damaged-2', 'is-last-hit');
-            wrap.classList.add('is-respawning');
+            wrap.dataset.variant = isMega ? 'mega' : 'classic';
+            wrap.classList.remove('is-broken', 'is-kicked', 'is-dodging', 'is-mega', 'is-morphing', 'is-damaged-1', 'is-damaged-2', 'is-last-hit');
+            if (isMega) {
+                wrap.classList.add('is-mega', 'is-morphing');
+                setTimeout(function () {
+                    wrap.classList.remove('is-morphing');
+                }, 500);
+            } else {
+                wrap.classList.add('is-respawning');
+                setTimeout(function () {
+                    wrap.classList.remove('is-respawning');
+                }, 500);
+            }
+
             svgEl.style.opacity = '1';
             svgEl.style.pointerEvents = 'auto';
             rebuildBtn.classList.remove('show');
             updateHpBar();
-            showBubble(pickRandomPhrase(['Я снова в строю! ⛄', 'Меня снова слепили!', 'Опять за старое? ❄️']), 1700);
-            setTimeout(function () {
-                wrap.classList.remove('is-respawning');
-            }, 500);
+
+            if (isMega) {
+                const rect = wrap.getBoundingClientRect();
+                if (typeof spawnBurstFn === 'function') {
+                    spawnBurstFn(rect.left + rect.width / 2, rect.top + rect.height / 2, 24);
+                }
+                showBubble(pickRandomPhrase(MEGA_SPAWN_PHRASES), 2400);
+            } else {
+                showBubble(pickRandomPhrase(['Я снова в строю! ⛄', 'Меня снова слепили!', 'Опять за старое? ❄️']), 1700);
+            }
         }
 
         function handleKick(e) {
             if (e && e.target === rebuildBtn) return;
-            if (isBroken) return;
+            if (isBroken || isDodging) return;
+
+            // 7% шанс уворота (шаг в сторону)
+            if (Math.random() < DODGE_CHANCE) {
+                isDodging = true;
+                wrap.classList.remove('is-kicked');
+                wrap.classList.add('is-dodging');
+                const rect = wrap.getBoundingClientRect();
+                if (typeof spawnBurstFn === 'function') {
+                    spawnBurstFn(rect.left + rect.width / 2, rect.top + rect.height / 2, 7);
+                }
+                showBubble(pickRandomPhrase(DODGE_PHRASES), 1300);
+                dodgeTimer = setTimeout(function () {
+                    wrap.classList.remove('is-dodging');
+                    isDodging = false;
+                }, 380);
+                return;
+            }
 
             hits++;
             wrap.dataset.hits = String(hits);
@@ -650,12 +724,20 @@
             // Финальный удар — рассыпается!
             if (hits >= maxHits) {
                 isBroken = true;
+                if (!isMega) {
+                    classicBreaks++;
+                }
                 wrap.classList.add('is-broken');
                 svgEl.style.opacity = '0';
                 svgEl.style.pointerEvents = 'none';
                 updateHpBar();
                 spawnDebrisExplosion();
-                showBubble(pickRandomPhrase(BREAK_PHRASES), 2200);
+
+                if (!isMega && classicBreaks >= CLASSIC_NEEDED_FOR_MEGA) {
+                    showBubble('⚠️ 3/3 сломано... Сейчас выйдет КТО-ТО БОЛЬШОЙ!', 2400);
+                } else {
+                    showBubble(pickRandomPhrase(BREAK_PHRASES), 2200);
+                }
                 rebuildBtn.classList.add('show');
 
                 if (respawnTimer) clearTimeout(respawnTimer);
@@ -663,37 +745,24 @@
                 return;
             }
 
-            // На 3-м ударе переходит во 2-ю стадию: Мега-плотный снеговик!
-            if (hits === PHASE2_TRIGGER_HIT && !isMega) {
-                isMega = true;
-                wrap.classList.add('is-mega', 'is-morphing');
-                setTimeout(function () {
-                    wrap.classList.remove('is-morphing');
-                }, 500);
-                if (typeof spawnBurstFn === 'function') {
-                    spawnBurstFn(rect.left + rect.width / 2, rect.top + rect.height / 2, 22);
-                }
-                updateHpBar();
-                showBubble(pickRandomPhrase(MORPH_PHRASES), 2000);
-                return;
-            }
-
-            // Обычная анимация отдачи
+            // Анимация отдачи
             wrap.classList.remove('is-kicked');
             void wrap.offsetWidth;
             wrap.classList.add('is-kicked');
 
+            const progress = hits / maxHits;
+            const remaining = maxHits - hits;
+            if (progress >= 0.4) wrap.classList.add('is-damaged-1');
+            if (progress >= 0.7) wrap.classList.add('is-damaged-2');
+            if (remaining === 1) wrap.classList.add('is-last-hit');
+
             if (isMega) {
-                const megaTaken = hits - PHASE2_TRIGGER_HIT;
-                const remaining = maxHits - hits;
-                if (megaTaken >= 1) wrap.classList.add('is-damaged-1');
-                if (megaTaken >= 2) wrap.classList.add('is-damaged-2');
-                if (remaining === 1) wrap.classList.add('is-last-hit');
                 updateHpBar();
                 showBubble(pickRandomPhrase(MEGA_PHRASES), 1700);
+            } else if (remaining === 1) {
+                showBubble(pickRandomPhrase(LAST_HIT_PHRASES), 1600);
             } else {
-                const pool = NORMAL_PHRASES[hits - 1] || NORMAL_PHRASES[0];
-                showBubble(pickRandomPhrase(pool), 1600);
+                showBubble(pickRandomPhrase(NORMAL_PHRASES), 1600);
             }
         }
 
