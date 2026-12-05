@@ -260,7 +260,7 @@ const STREAMS_LIST = [
     // Декабрь 2026 (Вт, Сб — 20:00; Чт — 10:00)
     { date: '2026-12-01', time: '20:00', text: 'Стрим', isSpecial: false, isCanceled: false },
     { date: '2026-12-03', time: '10:00', text: 'Стрим', isSpecial: false, isCanceled: false },
-    { date: '2026-12-04', time: '20:00', text: 'Стрим', isSpecial: false, isCanceled: false },
+    { date: '2026-12-04', time: '20:00', text: 'Стрим', isSpecial: false, isCanceled: true },
     { date: '2026-12-08', time: '20:00', text: 'Стрим', isSpecial: false, isCanceled: false },
     { date: '2026-12-10', time: '10:00', text: 'Стрим', isSpecial: false, isCanceled: false },
     { date: '2026-12-12', time: '20:00', text: 'Стрим', isSpecial: false, isCanceled: false },
