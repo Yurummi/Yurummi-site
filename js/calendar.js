@@ -27,6 +27,55 @@ const ART_SHAPES = [
     '80% 20% 40% 60% / 60% 50% 50% 40%'
 ];
 
+const GLITCH_TIME_GLYPHS = '0123456789?';
+const GLITCH_TIME_PRESETS = ['??:??', '88:88', '--:--', '0?:??', '??:00'];
+let _timeGlitchIntervalId = null;
+
+/**
+ * Генерирует псевдослучайную «сломанную» строку времени формата XX:XX.
+ */
+function _randomGlitchTime() {
+    if (Math.random() < 0.18) {
+        return GLITCH_TIME_PRESETS[Math.floor(Math.random() * GLITCH_TIME_PRESETS.length)];
+    }
+    const ch = () => GLITCH_TIME_GLYPHS[Math.floor(Math.random() * GLITCH_TIME_GLYPHS.length)];
+    return `${ch()}${ch()}:${ch()}${ch()}`;
+}
+
+if (typeof window !== 'undefined') {
+    window._randomGlitchTime = _randomGlitchTime;
+}
+
+/**
+ * Запускает или останавливает интервал перебора глитч-цифр в календаре.
+ */
+function _syncTimeGlitchLoop() {
+    if (_timeGlitchIntervalId) {
+        clearInterval(_timeGlitchIntervalId);
+        _timeGlitchIntervalId = null;
+    }
+
+    const nodes = document.querySelectorAll('#calendarDays .cell-time--glitch[data-glitch-time="true"]');
+    if (!nodes.length) return;
+
+    const tick = () => {
+        const activeNodes = document.querySelectorAll('#calendarDays .cell-time--glitch[data-glitch-time="true"]');
+        if (!activeNodes.length) {
+            clearInterval(_timeGlitchIntervalId);
+            _timeGlitchIntervalId = null;
+            return;
+        }
+        activeNodes.forEach((el) => {
+            const val = _randomGlitchTime();
+            el.textContent = val;
+            el.setAttribute('data-glitch-text', val);
+        });
+    };
+
+    tick();
+    _timeGlitchIntervalId = setInterval(tick, 115);
+}
+
 /**
  * Экранирует спецсимволы HTML, чтобы текст из data.js нельзя было
  * случайно (или намеренно) интерпретировать как разметку.
@@ -102,7 +151,7 @@ function _indexEvents(list) {
             let isShiftedDay = false;
             let dayShift = 0;
 
-            if (event.time) {
+            if (event.time && !event.isTimeGlitch) {
                 const exactDate = _getStreamLocalDateTime(event.date, event.time);
                 if (exactDate) {
                     const y = exactDate.getFullYear();
@@ -318,24 +367,40 @@ function _renderDayCell(year, month, day, todayStr, index, firstDay) {
             classes += ' past-stream';
         }
 
-        // Содержимое плашки
-        const specialClass = streamEvent.isSpecial ? 'special' : '';
-        const timeDisplay = _formatStreamCellTime(streamEvent);
-        let timeTooltip = 'Время стримера: ' + _escapeHtml(streamEvent.originalTime || streamEvent.time) + ' (Германия)';
-        let shiftBadge = '';
-
-        if (streamEvent.isShiftedDay && streamEvent.originalDate) {
-            const parts = streamEvent.originalDate.split('-');
-            const origDay = parseInt(parts[2], 10);
-            const origMonIndex = parseInt(parts[1], 10) - 1;
-            const origMonths = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
-            const origMon = origMonths[origMonIndex] || '';
-            const shiftSign = streamEvent.dayShift > 0 ? '+1д' : '-1д';
-            timeTooltip = `Время стримера: ${streamEvent.originalTime || streamEvent.time} (${origDay} ${origMon}, Германия)`;
-            shiftBadge = ` <span class="cell-shift-pill" title="${timeTooltip}">${shiftSign}</span>`;
+        const isTimeGlitch = Boolean(streamEvent.isTimeGlitch && !streamEvent.isCanceled);
+        if (isTimeGlitch) {
+            classes += ' time-glitch-day';
         }
 
-        const infoHtml = '<span class="cell-time" title="' + timeTooltip + '">' + timeDisplay + shiftBadge + '</span><br>' + _escapeHtml(streamEvent.text);
+        // Содержимое плашки
+        const specialClass = streamEvent.isSpecial ? 'special' : '';
+        let timeDisplay = '';
+        let timeTooltip = '';
+        let shiftBadge = '';
+
+        if (isTimeGlitch) {
+            const initGlitch = _randomGlitchTime();
+            timeDisplay = initGlitch;
+            timeTooltip = 'Точное время неизвестно — следи за анонсами';
+        } else {
+            timeDisplay = _formatStreamCellTime(streamEvent);
+            timeTooltip = 'Время стримера: ' + _escapeHtml(streamEvent.originalTime || streamEvent.time) + ' (Германия)';
+
+            if (streamEvent.isShiftedDay && streamEvent.originalDate) {
+                const parts = streamEvent.originalDate.split('-');
+                const origDay = parseInt(parts[2], 10);
+                const origMonIndex = parseInt(parts[1], 10) - 1;
+                const origMonths = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+                const origMon = origMonths[origMonIndex] || '';
+                const shiftSign = streamEvent.dayShift > 0 ? '+1д' : '-1д';
+                timeTooltip = `Время стримера: ${streamEvent.originalTime || streamEvent.time} (${origDay} ${origMon}, Германия)`;
+                shiftBadge = ` <span class="cell-shift-pill" title="${timeTooltip}">${shiftSign}</span>`;
+            }
+        }
+
+        const timeClass = isTimeGlitch ? 'cell-time cell-time--glitch' : 'cell-time';
+        const glitchAttrs = isTimeGlitch ? ' data-glitch-time="true" data-glitch-text="' + _escapeHtml(timeDisplay) + '"' : '';
+        const infoHtml = '<span class="' + timeClass + '"' + glitchAttrs + ' title="' + timeTooltip + '">' + timeDisplay + shiftBadge + '</span><br>' + _escapeHtml(streamEvent.text);
         if (streamEvent.isCanceled) {
             classes += ' canceled-day';
             content += '<div class="stream-info">' + infoHtml + '</div>';
@@ -406,6 +471,7 @@ function renderCalendar() {
     }
 
     daysContainer.innerHTML = html.join('');
+    _syncTimeGlitchLoop();
 
     // На мобильных устройствах центрируем скролл на сегодняшнем дне
     try {

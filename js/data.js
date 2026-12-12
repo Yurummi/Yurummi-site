@@ -176,8 +176,9 @@ const SLIDES_DATA = isMediaHubVisible ? ALL_SLIDES : ALL_SLIDES.filter(s => !s.i
 //    isArt      — true → ячейка "рисование" (органическая форма)
 //    isExam     — true → паника-режим (красный глитч)
 //    isNoir     — true → стиль стикера/заметки
-//    isGlitch   — true → фиолетовый портал
-//    isCanceled — true → серая ячейка с пометкой "ОТМЕНЕН"
+//    isGlitch     — true → фиолетовый портал
+//    isTimeGlitch — true → время неизвестно, цифры постоянно меняются и глитчат
+//    isCanceled   — true → серая ячейка с пометкой "ОТМЕНЕН"
 //
 //  Периодические события (несколько дней подряд):
 //    startDate  — 'YYYY-MM-DD'
@@ -264,12 +265,12 @@ const STREAMS_LIST = [
     { date: '2026-12-08', time: '20:00', text: 'Стрим', isSpecial: false, isCanceled: false },
     { date: '2026-12-10', time: '10:00', text: 'Стрим', isSpecial: false, isCanceled: false },
     { date: '2026-12-12', time: '20:00', text: 'Стрим', isSpecial: false, isCanceled: true },
-    { date: '2026-12-15', time: '20:00', text: 'Стрим', isSpecial: false, isCanceled: false },
-    { date: '2026-12-17', time: '10:00', text: 'Стрим', isSpecial: false, isCanceled: false },
-    { date: '2026-12-19', time: '20:00', text: 'Стрим', isSpecial: false, isCanceled: false },
-    { date: '2026-12-22', time: '20:00', text: 'Стрим', isSpecial: false, isCanceled: false },
-    { date: '2026-12-24', time: '10:00', text: 'Стрим', isSpecial: false, isCanceled: false },
-    { date: '2026-12-26', time: '20:00', text: 'Стрим', isSpecial: false, isCanceled: false },
+    { date: '2026-12-15', time: '20:00', text: 'Стрим', isSpecial: false, isCanceled: false, isTimeGlitch: true },
+    { date: '2026-12-17', time: '10:00', text: 'Стрим', isSpecial: false, isCanceled: false, isTimeGlitch: true },
+    { date: '2026-12-19', time: '20:00', text: 'Стрим', isSpecial: false, isCanceled: false, isTimeGlitch: true },
+    { date: '2026-12-22', time: '20:00', text: 'Стрим', isSpecial: false, isCanceled: false, isTimeGlitch: true },
+    { date: '2026-12-24', time: '10:00', text: 'Стрим', isSpecial: false, isCanceled: false, isTimeGlitch: true },
+    { date: '2026-12-26', time: '20:00', text: 'Стрим', isSpecial: false, isCanceled: false, isTimeGlitch: true },
 
     // Периодические события
     { startDate: '2026-07-06', endDate: '2026-07-17', text: 'ОТПУСК 🌴', type: 'vacation' },

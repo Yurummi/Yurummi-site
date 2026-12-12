@@ -591,6 +591,27 @@ h2.section-title {
     letter-spacing: 0.5px;
 }
 
+.shb-glitch-time,
+.shb-glitch-timer {
+    display: inline-block;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-variant-numeric: tabular-nums;
+    color: #e0f2fe;
+    text-shadow: -1.5px 0 #00f2fe, 1.5px 0 #ff3385;
+    animation: shb-time-glitch 0.36s infinite steps(2, end);
+}
+
+.shb-glitch-time {
+    min-width: 5ch;
+    text-align: center;
+}
+
+@keyframes shb-time-glitch {
+    0%, 100% { transform: translate(0, 0) skewX(0deg); opacity: 1; }
+    33%      { transform: translate(-1px, 0) skewX(6deg); text-shadow: 2px 0 #00f2fe, -2px 0 #ff3385; opacity: 0.85; }
+    66%      { transform: translate(1px, 0) skewX(-5deg); text-shadow: -2px 0 #38bdf8, 2px 0 #f43f5e; opacity: 0.95; }
+}
+
 .shb-right {
     display: flex;
     align-items: center;

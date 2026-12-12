@@ -1278,6 +1278,97 @@
     filter: saturate(0.75);
 }
 
+/* Ячейки со стримом, где точное время неизвестно (глитч-цифры) */
+.day-cell.time-glitch-day,
+.day-cell.winter-cell.time-glitch-day {
+    border-color: rgba(56, 189, 248, 0.68);
+    box-shadow: inset 0 2px 0 rgba(186, 230, 253, 0.28), 0 0 14px rgba(0, 242, 254, 0.18);
+}
+
+.day-cell.time-glitch-day .stream-info,
+.day-cell.winter-cell.time-glitch-day .stream-info {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #311036 100%);
+    color: #f8fafc;
+    border: 1px solid rgba(56, 189, 248, 0.65);
+    box-shadow: 0 0 12px rgba(0, 242, 254, 0.25), inset 0 0 8px rgba(255, 51, 133, 0.22);
+    animation: time-glitch-box 2.6s infinite;
+}
+
+.day-cell.time-glitch-day .stream-info::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.07) 0px,
+        rgba(255, 255, 255, 0.07) 1px,
+        transparent 1px,
+        transparent 3px
+    );
+    opacity: 0.55;
+}
+
+.cell-time--glitch {
+    position: relative;
+    display: inline-block;
+    min-width: 5ch;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: #e0f2fe;
+    text-shadow: -1.5px 0 #00f2fe, 1.5px 0 #ff3385;
+    animation: time-glitch-jitter 0.34s infinite steps(2, end);
+}
+
+@keyframes time-glitch-jitter {
+    0% {
+        transform: translate(0, 0) skewX(0deg);
+        text-shadow: -1.5px 0 #00f2fe, 1.5px 0 #ff3385;
+        opacity: 1;
+    }
+    25% {
+        transform: translate(-1px, 0) skewX(8deg);
+        text-shadow: 2px 0 #00f2fe, -2px 0 #ff3385;
+        opacity: 0.88;
+    }
+    50% {
+        transform: translate(1px, -0.5px) skewX(-6deg);
+        text-shadow: -2px 0 #38bdf8, 2px 0 #f43f5e;
+        opacity: 1;
+    }
+    75% {
+        transform: translate(-0.5px, 0.5px) skewX(4deg);
+        text-shadow: 1.5px 0 #00f2fe, -1.5px 0 #ff3385;
+        opacity: 0.78;
+    }
+    100% {
+        transform: translate(0, 0) skewX(0deg);
+        text-shadow: -1.5px 0 #00f2fe, 1.5px 0 #ff3385;
+        opacity: 1;
+    }
+}
+
+@keyframes time-glitch-box {
+    0%, 86%, 100% {
+        transform: translate(0, 0);
+        border-color: rgba(56, 189, 248, 0.65);
+    }
+    88% {
+        transform: translate(-1.5px, 0.5px) skewX(-2deg);
+        border-color: rgba(255, 51, 133, 0.85);
+    }
+    90% {
+        transform: translate(1.5px, -0.5px) skewX(2deg);
+        border-color: rgba(0, 242, 254, 0.9);
+    }
+    92% {
+        transform: translate(0, 0);
+        border-color: rgba(56, 189, 248, 0.65);
+    }
+}
+
 /* Канун Нового Года (31 декабря — без даты стрима, но праздничный акцент) */
 .day-cell.winter-cell.newyear-eve {
     background: radial-gradient(circle at 50% 25%, rgba(36, 72, 114, 0.96) 0%, rgba(13, 25, 45, 0.98) 100%);

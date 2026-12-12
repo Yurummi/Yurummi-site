@@ -213,6 +213,15 @@ function initStreamHeroBanner() {
     const center = document.getElementById('shb-center');
     const right = document.getElementById('shb-right');
 
+    if (window._shbCountdownInterval) {
+        clearInterval(window._shbCountdownInterval);
+        window._shbCountdownInterval = null;
+    }
+    if (window._shbGlitchInterval) {
+        clearInterval(window._shbGlitchInterval);
+        window._shbGlitchInterval = null;
+    }
+
     if (pill) {
         pill.style.cursor = 'pointer';
         pill.setAttribute('title', 'Кликните для перехода на трансляцию Twitch!');
@@ -256,7 +265,7 @@ function initStreamHeroBanner() {
         for (const s of streams) {
             if (!s.date || s.isCanceled) continue;
             // Распарсим дату и время (по Германии)
-            const timeStr = (s.time || '20:00').replace(/[±~]/g, '').trim();
+            const timeStr = s.isTimeGlitch ? '23:59' : (s.time || '20:00').replace(/[±~]/g, '').trim();
             const [hours, minutes] = (timeStr.includes(':') ? timeStr.split(':') : [timeStr, '00']).map(Number);
             
             // Находим точный момент в UTC по времени Europe/Berlin:
@@ -301,21 +310,27 @@ function initStreamHeroBanner() {
     const next = findNextStream();
 
     if (next) {
+        const isTimeGlitch = Boolean(next.event && next.event.isTimeGlitch);
+
         if (pill) {
             pill.className = activePeriod ? 'shb-status-pill vacation' : 'shb-status-pill offline';
             if (pillText) pillText.textContent = activePeriod ? 'ОТПУСК 🍁' : 'ОФФЛАЙН';
         }
         if (title) {
-            const timeDisplay = next.localTimeStr || next.event.time || '20:00';
-            const berlinNow = new Date(now.toLocaleString('en-US', { timeZone: 'Europe/Berlin' }));
-            const isDiffTz = Math.abs(now.getTime() - berlinNow.getTime()) >= 30 * 60 * 1000;
-            const tzSuffix = isDiffTz ? ' по вашему времени' : '';
-            title.innerHTML = `Следующий стрим: <strong>${next.event.text || 'Стрим'}</strong> (${formatNiceDate(next.dateObj)}, <strong>${timeDisplay}</strong>${tzSuffix})`;
+            if (isTimeGlitch) {
+                title.innerHTML = `Следующий стрим: <strong>${escapeHtml(next.event.text || 'Стрим')}</strong> (${formatNiceDate(next.dateObj)}, <strong class="shb-glitch-time" id="shb-glitch-time" title="Точное время неизвестно">??:??</strong>)`;
+            } else {
+                const timeDisplay = next.localTimeStr || next.event.time || '20:00';
+                const berlinNow = new Date(now.toLocaleString('en-US', { timeZone: 'Europe/Berlin' }));
+                const isDiffTz = Math.abs(now.getTime() - berlinNow.getTime()) >= 30 * 60 * 1000;
+                const tzSuffix = isDiffTz ? ' по вашему времени' : '';
+                title.innerHTML = `Следующий стрим: <strong>${escapeHtml(next.event.text || 'Стрим')}</strong> (${formatNiceDate(next.dateObj)}, <strong>${timeDisplay}</strong>${tzSuffix})`;
+            }
         }
         if (center) {
             center.innerHTML = `
                 <span class="shb-countdown-label">⏳ До стрима:</span>
-                <strong class="shb-countdown-timer" id="shb-timer">-- дн. -- ч. -- мин.</strong>
+                <strong class="shb-countdown-timer${isTimeGlitch ? ' shb-glitch-timer' : ''}" id="shb-timer">${isTimeGlitch ? '?? дн. ??:??:??' : '-- дн. -- ч. -- мин.'}</strong>
                 ${activePeriod ? `<span style="font-size:12px; color:#fcd34d; margin-left:6px;">(отпуск до ${formatNiceDate(activePeriod.endDate)})</span>` : ''}
             `;
         }
@@ -331,29 +346,47 @@ function initStreamHeroBanner() {
 
         const timerEl = document.getElementById('shb-timer');
 
-        function updateCountdown() {
-            const curNow = new Date();
-            const diff = next.dateObj - curNow;
-            if (diff <= 0) {
-                if (timerEl) timerEl.textContent = 'Подрубаем с минуты на минуту! 🔥';
-                return;
-            }
-            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-            const hrs = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-            const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-            const secs = Math.floor((diff % (1000 * 60)) / 1000);
+        if (isTimeGlitch) {
+            const glitchTimeEl = document.getElementById('shb-glitch-time');
+            const glyphs = '0123456789?';
+            const rndPair = () => glyphs[Math.floor(Math.random() * glyphs.length)] + glyphs[Math.floor(Math.random() * glyphs.length)];
+            const updateGlitchHero = () => {
+                const tVal = (typeof window._randomGlitchTime === 'function')
+                    ? window._randomGlitchTime()
+                    : `${rndPair()}:${rndPair()}`;
+                if (glitchTimeEl) glitchTimeEl.textContent = tVal;
+                if (timerEl) {
+                    const d = Math.random() < 0.2 ? '??' : glyphs[Math.floor(Math.random() * glyphs.length)] + ' ';
+                    timerEl.textContent = `${String(d).trim()} дн. ${rndPair()} ч. ${rndPair()} мин. ${rndPair()} сек.`;
+                }
+            };
+            updateGlitchHero();
+            window._shbGlitchInterval = setInterval(updateGlitchHero, 120);
+        } else {
+            function updateCountdown() {
+                const curNow = new Date();
+                const diff = next.dateObj - curNow;
+                if (diff <= 0) {
+                    if (timerEl) timerEl.textContent = 'Подрубаем с минуты на минуту! 🔥';
+                    return;
+                }
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hrs = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const secs = Math.floor((diff % (1000 * 60)) / 1000);
 
-            let timerText = '';
-            if (days > 0) {
-                timerText = `${days} дн. ${hrs} ч. ${mins} мин. ${secs} сек.`;
-            } else {
-                timerText = `${hrs} ч. ${mins} мин. ${secs} сек.`;
+                let timerText = '';
+                if (days > 0) {
+                    timerText = `${days} дн. ${hrs} ч. ${mins} мин. ${secs} сек.`;
+                } else {
+                    timerText = `${hrs} ч. ${mins} мин. ${secs} сек.`;
+                }
+                if (timerEl) timerEl.textContent = timerText;
             }
-            if (timerEl) timerEl.textContent = timerText;
+
+            updateCountdown();
+            window._shbCountdownInterval = setInterval(updateCountdown, 1000);
         }
-
-        updateCountdown();
-        setInterval(updateCountdown, 1000);
     } else if (activePeriod) {
         if (pill) {
             pill.className = 'shb-status-pill vacation';
