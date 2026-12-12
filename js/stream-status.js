@@ -308,6 +308,11 @@ function initStreamHeroBanner() {
     }
 
     const next = findNextStream();
+    const glyphs = '0123456789?';
+    const rndPair = () => glyphs[Math.floor(Math.random() * glyphs.length)] + glyphs[Math.floor(Math.random() * glyphs.length)];
+    const getGlitchTime = () => (typeof window._randomGlitchTime === 'function')
+        ? window._randomGlitchTime()
+        : `${rndPair()}:${rndPair()}`;
 
     if (next) {
         const isTimeGlitch = Boolean(next.event && next.event.isTimeGlitch);
@@ -318,7 +323,7 @@ function initStreamHeroBanner() {
         }
         if (title) {
             if (isTimeGlitch) {
-                title.innerHTML = `Следующий стрим: <strong>${escapeHtml(next.event.text || 'Стрим')}</strong> (${formatNiceDate(next.dateObj)}, <strong class="shb-glitch-time" id="shb-glitch-time" title="Точное время неизвестно">??:??</strong>)`;
+                title.innerHTML = `Следующий стрим: <strong>${escapeHtml(next.event.text || 'Стрим')}</strong> (${formatNiceDate(next.event.date)}, <strong class="shb-glitch-time" id="shb-glitch-time" title="Точное время неизвестно">??:??</strong>)`;
             } else {
                 const timeDisplay = next.localTimeStr || next.event.time || '20:00';
                 const berlinNow = new Date(now.toLocaleString('en-US', { timeZone: 'Europe/Berlin' }));
@@ -330,7 +335,7 @@ function initStreamHeroBanner() {
         if (center) {
             center.innerHTML = `
                 <span class="shb-countdown-label">⏳ До стрима:</span>
-                <strong class="shb-countdown-timer${isTimeGlitch ? ' shb-glitch-timer' : ''}" id="shb-timer">${isTimeGlitch ? '?? дн. ??:??:??' : '-- дн. -- ч. -- мин.'}</strong>
+                <strong class="shb-countdown-timer${isTimeGlitch ? ' shb-glitch-timer' : ''}" id="shb-timer">${isTimeGlitch ? '-- дн. ??:??' : '-- дн. -- ч. -- мин.'}</strong>
                 ${activePeriod ? `<span style="font-size:12px; color:#fcd34d; margin-left:6px;">(отпуск до ${formatNiceDate(activePeriod.endDate)})</span>` : ''}
             `;
         }
@@ -348,16 +353,23 @@ function initStreamHeroBanner() {
 
         if (isTimeGlitch) {
             const glitchTimeEl = document.getElementById('shb-glitch-time');
-            const glyphs = '0123456789?';
-            const rndPair = () => glyphs[Math.floor(Math.random() * glyphs.length)] + glyphs[Math.floor(Math.random() * glyphs.length)];
+            const [ty, tm, td] = next.event.date.split('-').map(Number);
+            const targetMid = new Date(ty, tm - 1, td);
+
             const updateGlitchHero = () => {
-                const tVal = (typeof window._randomGlitchTime === 'function')
-                    ? window._randomGlitchTime()
-                    : `${rndPair()}:${rndPair()}`;
-                if (glitchTimeEl) glitchTimeEl.textContent = tVal;
+                if (glitchTimeEl) glitchTimeEl.textContent = getGlitchTime();
                 if (timerEl) {
-                    const d = Math.random() < 0.2 ? '??' : glyphs[Math.floor(Math.random() * glyphs.length)] + ' ';
-                    timerEl.textContent = `${String(d).trim()} дн. ${rndPair()} ч. ${rndPair()} мин. ${rndPair()} сек.`;
+                    const curNow = new Date();
+                    const nowMid = new Date(curNow.getFullYear(), curNow.getMonth(), curNow.getDate());
+                    const daysLeft = Math.max(0, Math.round((targetMid.getTime() - nowMid.getTime()) / 86400000));
+
+                    if (daysLeft >= 2) {
+                        timerEl.textContent = `${daysLeft} дн. ${rndPair()} ч. ${rndPair()} мин. ${rndPair()} сек.`;
+                    } else if (daysLeft === 1) {
+                        timerEl.textContent = `1 дн. ${rndPair()} ч. ${rndPair()} мин.`;
+                    } else {
+                        timerEl.textContent = `${rndPair()} ч. ${rndPair()} мин.`;
+                    }
                 }
             };
             updateGlitchHero();
@@ -405,14 +417,19 @@ function initStreamHeroBanner() {
             `;
         }
     } else {
-        // Запасной вариант если все даты в прошлом
+        // Запасной вариант если в расписании вообще нет будущих стримов — полный глитч и дня, и времени
         if (pill) {
             pill.className = 'shb-status-pill offline';
             if (pillText) pillText.textContent = 'ОФФЛАЙН';
         }
-        if (title) title.textContent = 'Стримы по расписанию';
+        if (title) {
+            title.innerHTML = `Следующий стрим: <strong>???</strong> (<strong class="shb-glitch-time" id="shb-glitch-date">??.??</strong>, <strong class="shb-glitch-time" id="shb-glitch-time">??:??</strong>)`;
+        }
         if (center) {
-            center.innerHTML = `<span>Анонсы каждого стрима публикуются в нашем <strong>Telegram</strong>!</span>`;
+            center.innerHTML = `
+                <span class="shb-countdown-label">⏳ До стрима:</span>
+                <strong class="shb-countdown-timer shb-glitch-timer" id="shb-timer">?? дн. ?? ч. ?? мин. ?? сек.</strong>
+            `;
         }
         if (right) {
             right.innerHTML = `
@@ -420,6 +437,21 @@ function initStreamHeroBanner() {
                 <a href="https://t.me/yurummiyt" target="_blank" rel="noopener" class="shb-btn shb-btn-twitch">✈️ Telegram</a>
             `;
         }
+
+        const glitchDateEl = document.getElementById('shb-glitch-date');
+        const glitchTimeEl = document.getElementById('shb-glitch-time');
+        const timerEl = document.getElementById('shb-timer');
+
+        const updateFullGlitch = () => {
+            if (glitchDateEl) glitchDateEl.textContent = `${rndPair()}.${rndPair()}`;
+            if (glitchTimeEl) glitchTimeEl.textContent = getGlitchTime();
+            if (timerEl) {
+                const d = Math.random() < 0.2 ? '??' : glyphs[Math.floor(Math.random() * glyphs.length)];
+                timerEl.textContent = `${d} дн. ${rndPair()} ч. ${rndPair()} мин. ${rndPair()} сек.`;
+            }
+        };
+        updateFullGlitch();
+        window._shbGlitchInterval = setInterval(updateFullGlitch, 120);
     }
 
     function formatNiceDate(val) {
