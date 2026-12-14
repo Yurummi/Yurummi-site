@@ -73,7 +73,7 @@ body.seppuku-mode .seppuku-message {
     top: 46px;
     left: 0;
     right: 0;
-    height: 26px;
+    height: 72px;
     display: flex;
     align-items: flex-start;
     justify-content: flex-start;
@@ -109,8 +109,13 @@ body.seppuku-mode .seppuku-message {
     flex-direction: column;
     align-items: center;
     transform-origin: top center;
+    transition: opacity 0.28s ease;
     animation: ny-bulb-sway var(--sway-dur, 4.2s) ease-in-out infinite alternate;
     animation-delay: var(--sway-delay, 0s);
+}
+
+.ny-garland.is-switching .ny-bulb-wrap {
+    opacity: 0.22;
 }
 
 .ny-bulb-socket {
@@ -127,8 +132,8 @@ body.seppuku-mode .seppuku-message {
     border-radius: 45% 45% 55% 55% / 38% 38% 62% 62%;
     background: var(--bulb-color, #fde047);
     box-shadow:
-        0 0 6px var(--bulb-glow, rgba(253, 224, 71, 0.8)),
-        0 0 14px var(--bulb-glow, rgba(253, 224, 71, 0.55)),
+        0 0 7px var(--bulb-glow, rgba(253, 224, 71, 0.8)),
+        0 2px 18px var(--bulb-glow, rgba(253, 224, 71, 0.55)),
         inset 0 -2px 3px rgba(0, 0, 0, 0.25),
         inset 1px 1px 2px rgba(255, 255, 255, 0.75);
     animation: ny-bulb-twinkle var(--twinkle-dur, 2.4s) ease-in-out infinite alternate;
@@ -155,10 +160,11 @@ body.seppuku-mode .seppuku-message {
     --bulb-glow: rgba(52, 211, 153, 0.8);
 }
 
+/* Режим 1: разнобойное мерцание (по умолчанию) */
 @keyframes ny-bulb-twinkle {
     0% {
-        opacity: 0.42;
-        filter: brightness(0.75);
+        opacity: 0.38;
+        filter: brightness(0.72);
         box-shadow:
             0 0 2px var(--bulb-glow),
             inset 0 -2px 3px rgba(0, 0, 0, 0.28);
@@ -169,12 +175,145 @@ body.seppuku-mode .seppuku-message {
     }
     100% {
         opacity: 1;
-        filter: brightness(1.22);
+        filter: brightness(1.24);
         box-shadow:
-            0 0 7px var(--bulb-glow),
-            0 0 16px var(--bulb-glow),
+            0 0 8px var(--bulb-glow),
+            0 2px 18px var(--bulb-glow),
+            0 4px 28px var(--bulb-glow),
             inset 0 -2px 3px rgba(0, 0, 0, 0.15),
             inset 1px 1px 2px rgba(255, 255, 255, 0.85);
+    }
+}
+
+/* Режим 2: плавная волна слева направо */
+.ny-garland--wave .ny-bulb {
+    animation-name: ny-mode-wave;
+    animation-duration: 2.6s;
+    animation-timing-function: ease-in-out;
+    animation-direction: normal;
+    animation-delay: calc(-10s + var(--i, 0) * 0.11s);
+}
+
+@keyframes ny-mode-wave {
+    0%, 100% {
+        opacity: 0.22;
+        filter: brightness(0.6);
+        box-shadow: 0 0 2px var(--bulb-glow), inset 0 -2px 3px rgba(0, 0, 0, 0.35);
+    }
+    25% {
+        opacity: 1;
+        filter: brightness(1.3);
+        box-shadow:
+            0 0 9px var(--bulb-glow),
+            0 2px 20px var(--bulb-glow),
+            0 5px 30px var(--bulb-glow),
+            inset 0 -2px 3px rgba(0, 0, 0, 0.1),
+            inset 1px 1px 2px rgba(255, 255, 255, 0.9);
+    }
+    55% {
+        opacity: 0.35;
+        filter: brightness(0.72);
+        box-shadow: 0 0 4px var(--bulb-glow), inset 0 -2px 3px rgba(0, 0, 0, 0.3);
+    }
+}
+
+/* Режим 3: через одну (чётные / нечётные ступенями) */
+.ny-garland--alternate .ny-bulb {
+    animation-name: ny-mode-alternate;
+    animation-duration: 1.5s;
+    animation-timing-function: ease-in-out;
+    animation-direction: normal;
+    animation-delay: calc(var(--step2, 0) * -0.75s);
+}
+
+@keyframes ny-mode-alternate {
+    0%, 42% {
+        opacity: 1;
+        filter: brightness(1.28);
+        box-shadow:
+            0 0 9px var(--bulb-glow),
+            0 2px 18px var(--bulb-glow),
+            0 4px 26px var(--bulb-glow),
+            inset 0 -2px 3px rgba(0, 0, 0, 0.12),
+            inset 1px 1px 2px rgba(255, 255, 255, 0.88);
+    }
+    52%, 92% {
+        opacity: 0.18;
+        filter: brightness(0.55);
+        box-shadow:
+            0 0 1px var(--bulb-glow),
+            inset 0 -2px 3px rgba(0, 0, 0, 0.38);
+    }
+    100% {
+        opacity: 1;
+        filter: brightness(1.28);
+    }
+}
+
+/* Режим 4: бегущие шаги по 4 цветам (золото -> розовый -> голубой -> мятный) */
+.ny-garland--chase .ny-bulb {
+    animation-name: ny-mode-chase;
+    animation-duration: 1.6s;
+    animation-timing-function: ease-in-out;
+    animation-direction: normal;
+    animation-delay: calc(-1.6s + var(--step4, 0) * 0.4s);
+}
+
+@keyframes ny-mode-chase {
+    0%, 22% {
+        opacity: 1;
+        filter: brightness(1.32);
+        box-shadow:
+            0 0 9px var(--bulb-glow),
+            0 2px 20px var(--bulb-glow),
+            0 5px 28px var(--bulb-glow),
+            inset 0 -2px 3px rgba(0, 0, 0, 0.12),
+            inset 1px 1px 2px rgba(255, 255, 255, 0.9);
+    }
+    38%, 90% {
+        opacity: 0.2;
+        filter: brightness(0.58);
+        box-shadow: 0 0 2px var(--bulb-glow), inset 0 -2px 3px rgba(0, 0, 0, 0.35);
+    }
+    100% {
+        opacity: 1;
+        filter: brightness(1.32);
+    }
+}
+
+/* Режим 5: волна от центра экрана к краям */
+.ny-garland--ripple .ny-bulb {
+    animation-name: ny-mode-wave;
+    animation-duration: 2.4s;
+    animation-timing-function: ease-in-out;
+    animation-direction: normal;
+    animation-delay: calc(-10s + var(--center-dist, 0) * 0.12s);
+}
+
+/* Режим 6: мягкое общее дыхание всей гирлянды */
+.ny-garland--breathing .ny-bulb {
+    animation-name: ny-mode-breathing;
+    animation-duration: 3.4s;
+    animation-timing-function: ease-in-out;
+    animation-direction: alternate;
+    animation-delay: 0s;
+}
+
+@keyframes ny-mode-breathing {
+    0% {
+        opacity: 0.24;
+        filter: brightness(0.62);
+        box-shadow: 0 0 2px var(--bulb-glow), inset 0 -2px 3px rgba(0, 0, 0, 0.32);
+    }
+    100% {
+        opacity: 1;
+        filter: brightness(1.26);
+        box-shadow:
+            0 0 9px var(--bulb-glow),
+            0 2px 18px var(--bulb-glow),
+            0 5px 28px var(--bulb-glow),
+            inset 0 -2px 3px rgba(0, 0, 0, 0.14),
+            inset 1px 1px 2px rgba(255, 255, 255, 0.88);
     }
 }
 
@@ -186,7 +325,7 @@ body.seppuku-mode .seppuku-message {
 @media (prefers-reduced-motion: reduce) {
     .ny-bulb,
     .ny-bulb-wrap {
-        animation: none;
+        animation: none !important;
     }
 }
 

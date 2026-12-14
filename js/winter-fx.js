@@ -18,13 +18,24 @@
         if (!container) return;
 
         const BULB_CLASSES = ['ny-bulb--gold', 'ny-bulb--pink', 'ny-bulb--cyan', 'ny-bulb--mint'];
+        const GARLAND_MODES = [
+            'ny-garland--wave',
+            'ny-garland--alternate',
+            'ny-garland--chase',
+            'ny-garland--twinkle',
+            'ny-garland--ripple',
+            'ny-garland--breathing'
+        ];
+        const MODE_SWITCH_MS = 10000;
         let lastCount = 0;
+        let modeIdx = 0;
 
         function buildBulbs() {
             const count = Math.ceil(window.innerWidth / 38) + 2;
             if (count === lastCount) return;
             lastCount = count;
 
+            const center = (count - 1) / 2;
             const frag = document.createDocumentFragment();
             for (let i = 0; i < count; i++) {
                 const unit = document.createElement('div');
@@ -35,6 +46,7 @@
                 const twinkleDelay = ((i * 0.43) % 2.6).toFixed(2) + 's';
                 const swayDur = (3.4 + (i % 4) * 0.45).toFixed(2) + 's';
                 const swayDelay = ((i * 0.31) % 2).toFixed(2) + 's';
+                const centerDist = Math.abs(i - center).toFixed(1);
 
                 unit.innerHTML =
                     '<svg class="ny-cord-svg" viewBox="0 0 38 10" preserveAspectRatio="none">' +
@@ -42,7 +54,7 @@
                     '</svg>' +
                     '<div class="ny-bulb-wrap" style="--sway-dur:' + swayDur + ';--sway-delay:' + swayDelay + ';">' +
                         '<span class="ny-bulb-socket"></span>' +
-                        '<span class="ny-bulb ' + colorClass + '" style="--twinkle-dur:' + twinkleDur + ';--twinkle-delay:' + twinkleDelay + ';"></span>' +
+                        '<span class="ny-bulb ' + colorClass + '" style="--i:' + i + ';--step2:' + (i % 2) + ';--step4:' + (i % 4) + ';--center-dist:' + centerDist + ';--twinkle-dur:' + twinkleDur + ';--twinkle-delay:' + twinkleDelay + ';"></span>' +
                     '</div>';
 
                 frag.appendChild(unit);
@@ -50,6 +62,24 @@
 
             container.innerHTML = '';
             container.appendChild(frag);
+        }
+
+        function applyMode(nextMode, withFade) {
+            const swap = () => {
+                GARLAND_MODES.forEach((cls) => container.classList.remove(cls));
+                container.classList.add(nextMode);
+                container.dataset.mode = nextMode.replace('ny-garland--', '');
+            };
+
+            if (!withFade) {
+                swap();
+                return;
+            }
+            container.classList.add('is-switching');
+            setTimeout(() => {
+                swap();
+                container.classList.remove('is-switching');
+            }, 280);
         }
 
         const nav = document.querySelector('nav');
@@ -61,6 +91,15 @@
 
         buildBulbs();
         syncGarlandTop();
+        applyMode(GARLAND_MODES[modeIdx], false);
+
+        if (!prefersReducedMotion) {
+            setInterval(() => {
+                modeIdx = (modeIdx + 1) % GARLAND_MODES.length;
+                applyMode(GARLAND_MODES[modeIdx], true);
+            }, MODE_SWITCH_MS);
+        }
+
         window.addEventListener('resize', function () {
             buildBulbs();
             syncGarlandTop();
