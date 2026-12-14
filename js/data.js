@@ -177,6 +177,7 @@ const SLIDES_DATA = isMediaHubVisible ? ALL_SLIDES : ALL_SLIDES.filter(s => !s.i
 //    isExam     — true → паника-режим (красный глитч)
 //    isNoir     — true → стиль стикера/заметки
 //    isGlitch     — true → фиолетовый портал
+//    isBirthday   — true → праздничный тортик со свечками (День Рождения)
 //    isTimeGlitch — true → время неизвестно, цифры постоянно меняются и глитчат
 //    isCanceled   — true → серая ячейка с пометкой "ОТМЕНЕН"
 //
@@ -268,7 +269,7 @@ const STREAMS_LIST = [
     { date: '2026-12-15', time: '20:00', text: 'Стрим', isSpecial: false, isCanceled: false, isTimeGlitch: true },
     { date: '2026-12-17', time: '10:00', text: 'Стрим', isSpecial: false, isCanceled: false, isTimeGlitch: true },
     { date: '2026-12-19', time: '20:00', text: 'Стрим', isSpecial: false, isCanceled: false, isTimeGlitch: true },
-    { date: '2026-12-22', time: '20:00', text: 'Стрим', isSpecial: false, isCanceled: false, isTimeGlitch: true },
+    { date: '2026-12-22', time: '20:00', text: 'ДР 🎂', isBirthday: true, isCanceled: false, isTimeGlitch: true },
     { date: '2026-12-24', time: '10:00', text: 'Стрим', isSpecial: false, isCanceled: false, isTimeGlitch: true },
     { date: '2026-12-26', time: '20:00', text: 'Стрим', isSpecial: false, isCanceled: false, isTimeGlitch: true },
 

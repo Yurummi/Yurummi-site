@@ -354,6 +354,22 @@ function _renderDayCell(year, month, day, todayStr, index, firstDay) {
                 '--art-color2:hsl(' + hue2 + ',90%,55%);' +
                 '--art-shape:' + shape + ';' +
                 '--art-rot:' + rot + 'deg;';
+        } else if (streamEvent.isBirthday) {
+            classes += ' birthday-day stream-day';
+            content +=
+                '<div class="bday-candles" aria-hidden="true">' +
+                    '<span class="bday-candle"><span class="bday-flame"></span></span>' +
+                    '<span class="bday-candle bday-candle--pink"><span class="bday-flame"></span></span>' +
+                    '<span class="bday-candle"><span class="bday-flame"></span></span>' +
+                '</div>' +
+                '<div class="bday-frosting" aria-hidden="true">' +
+                    '<span class="bday-drip"></span>' +
+                    '<span class="bday-drip"></span>' +
+                    '<span class="bday-drip"></span>' +
+                    '<span class="bday-drip"></span>' +
+                    '<span class="bday-drip"></span>' +
+                '</div>' +
+                '<div class="bday-sprinkles" aria-hidden="true"></div>';
         } else {
             classes += ' stream-day';
         }

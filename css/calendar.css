@@ -1369,6 +1369,218 @@
     }
 }
 
+/* ==========================================
+   ЯЧЕЙКА — ТОРТИК (День Рождения)
+   ========================================== */
+.day-cell.birthday-day,
+.day-cell.winter-cell.birthday-day,
+.day-cell.winter-cell.birthday-day.time-glitch-day {
+    overflow: visible;
+    border: 2px solid #ff9ec7;
+    border-radius: 10px 10px 8px 8px;
+    /* Слои тортика: глазурь / ванильный бисквит / ягодная прослойка / шоколадная основа */
+    background: linear-gradient(
+        180deg,
+        #fff5f9 0%,
+        #fff5f9 22%,
+        #f8c678 22%,
+        #eab05c 48%,
+        #ff6ea9 48%,
+        #ff8ec0 60%,
+        #d99345 60%,
+        #8a4b26 86%,
+        #5e2f16 100%
+    );
+    box-shadow:
+        0 6px 0 #3f1d0d,
+        0 10px 22px rgba(255, 105, 180, 0.42),
+        inset 0 2px 0 rgba(255, 255, 255, 0.9);
+    z-index: 6;
+}
+
+.day-cell.birthday-day:hover,
+.day-cell.winter-cell.birthday-day:hover,
+.day-cell.winter-cell.birthday-day.time-glitch-day:hover {
+    transform: translateY(-4px) scale(1.04);
+    z-index: 16;
+    border-color: #fde047;
+    background: linear-gradient(
+        180deg,
+        #fff7fb 0%,
+        #fff7fb 22%,
+        #fbd089 22%,
+        #f0b764 48%,
+        #ff7bb2 48%,
+        #ff9ac7 60%,
+        #df994b 60%,
+        #935029 86%,
+        #663318 100%
+    );
+    box-shadow:
+        0 7px 0 #3f1d0d,
+        0 14px 28px rgba(255, 105, 180, 0.6),
+        0 0 22px rgba(253, 224, 71, 0.45);
+}
+
+.day-cell.birthday-day .winter-stamp {
+    display: none;
+}
+
+.day-cell.birthday-day .day-number,
+.day-cell.winter-cell.birthday-day .day-number {
+    position: relative;
+    z-index: 4;
+    color: #b42362;
+    font-weight: 900;
+    text-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.95),
+        0 0 6px rgba(255, 255, 255, 0.8);
+}
+
+/* Кремовая глазурь с подтёками */
+.bday-frosting {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 22%;
+    background: linear-gradient(180deg, #ffffff 0%, #ffe0ee 100%);
+    border-radius: 8px 8px 0 0;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.bday-drip {
+    position: absolute;
+    top: 90%;
+    width: 16%;
+    height: 11px;
+    background: #ffe0ee;
+    border-radius: 0 0 10px 10px;
+    box-shadow: 0 2px 3px rgba(138, 75, 38, 0.25);
+}
+
+.bday-drip:nth-child(1) { left: 4%;  height: 10px; }
+.bday-drip:nth-child(2) { left: 23%; height: 15px; width: 14%; }
+.bday-drip:nth-child(3) { left: 42%; height: 9px; }
+.bday-drip:nth-child(4) { left: 61%; height: 14px; width: 15%; }
+.bday-drip:nth-child(5) { left: 81%; height: 11px; width: 15%; }
+
+/* Цветная посыпка на глазури */
+.bday-sprinkles {
+    position: absolute;
+    top: 3px;
+    left: 6px;
+    right: 6px;
+    height: 20%;
+    pointer-events: none;
+    z-index: 2;
+    background-image:
+        radial-gradient(circle, #ff3385 1.8px, transparent 2px),
+        radial-gradient(circle, #38bdf8 1.8px, transparent 2px),
+        radial-gradient(circle, #facc15 1.8px, transparent 2px),
+        radial-gradient(circle, #4ade80 1.8px, transparent 2px),
+        radial-gradient(circle, #a855f7 1.8px, transparent 2px);
+    background-size: 28px 18px;
+    background-position: 8px 4px, 20px 10px, 34px 5px, 46px 12px, 60px 6px;
+    opacity: 0.9;
+}
+
+/* Свечки сверху тортика */
+.bday-candles {
+    position: absolute;
+    top: -13px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    pointer-events: none;
+    z-index: 5;
+}
+
+.bday-candle {
+    position: relative;
+    width: 6px;
+    height: 15px;
+    border-radius: 2px 2px 1px 1px;
+    background: repeating-linear-gradient(
+        -45deg,
+        #fff 0px,
+        #fff 2.5px,
+        #38bdf8 2.5px,
+        #38bdf8 5px
+    );
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+.bday-candle--pink {
+    height: 18px;
+    background: repeating-linear-gradient(
+        -45deg,
+        #fff 0px,
+        #fff 2.5px,
+        #ff3385 2.5px,
+        #ff3385 5px
+    );
+}
+
+.bday-flame {
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    width: 6px;
+    height: 9px;
+    transform: translateX(-50%);
+    border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+    background: radial-gradient(circle at 50% 70%, #ffffff 0%, #fde047 45%, #fb923c 85%, #ef4444 100%);
+    box-shadow: 0 0 8px #fde047, 0 0 14px rgba(251, 146, 60, 0.85);
+    animation: bday-flame-flicker 0.65s infinite alternate ease-in-out;
+}
+
+.bday-candle:nth-child(2) .bday-flame {
+    animation-delay: 0.2s;
+}
+
+.bday-candle:nth-child(3) .bday-flame {
+    animation-delay: 0.4s;
+}
+
+@keyframes bday-flame-flicker {
+    0%   { transform: translateX(-50%) scale(0.92) rotate(-3deg); opacity: 0.9; }
+    100% { transform: translateX(-50%) scale(1.08) rotate(4deg);  opacity: 1; }
+}
+
+.day-cell.birthday-day .stream-info,
+.day-cell.winter-cell.birthday-day .stream-info {
+    background: linear-gradient(135deg, #240b24 0%, #4c1138 100%);
+    color: #fff5f9;
+    border: 1px solid rgba(255, 190, 220, 0.75);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+    z-index: 4;
+}
+
+.day-cell.birthday-day.time-glitch-day .stream-info,
+.day-cell.winter-cell.birthday-day.time-glitch-day .stream-info {
+    background: linear-gradient(135deg, #1f0a24 0%, #3b0f35 55%, #1e1b4b 100%);
+    border: 1px solid rgba(255, 125, 185, 0.85);
+    box-shadow: 0 0 12px rgba(255, 51, 133, 0.4), inset 0 0 8px rgba(0, 242, 254, 0.2);
+}
+
+@media (max-width: 650px) {
+    .bday-candles {
+        top: -10px;
+        gap: 7px;
+    }
+    .bday-candle {
+        width: 5px;
+        height: 12px;
+    }
+    .bday-candle--pink {
+        height: 14px;
+    }
+}
+
 /* Канун Нового Года (31 декабря — без даты стрима, но праздничный акцент) */
 .day-cell.winter-cell.newyear-eve {
     background: radial-gradient(circle at 50% 25%, rgba(36, 72, 114, 0.96) 0%, rgba(13, 25, 45, 0.98) 100%);
