@@ -266,7 +266,7 @@ const STREAMS_LIST = [
     { date: '2026-12-08', time: '20:00', text: 'Стрим', isSpecial: false, isCanceled: false },
     { date: '2026-12-10', time: '10:00', text: 'Стрим', isSpecial: false, isCanceled: false },
     { date: '2026-12-12', time: '20:00', text: 'Стрим', isSpecial: false, isCanceled: true },
-    { date: '2026-12-15', time: '20:00', text: 'Стрим', isSpecial: false, isCanceled: false, isTimeGlitch: true },
+    { date: '2026-12-15', time: '20:00', text: 'Стрим', isSpecial: false, isCanceled: true },
     { date: '2026-12-17', time: '10:00', text: 'Стрим', isSpecial: false, isCanceled: false, isTimeGlitch: true },
     { date: '2026-12-19', time: '20:00', text: 'Стрим', isSpecial: false, isCanceled: false, isTimeGlitch: true },
     { date: '2026-12-22', time: '20:00', text: 'ДР 🎂', isBirthday: true, isCanceled: false, isTimeGlitch: true },
