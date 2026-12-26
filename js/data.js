@@ -25,6 +25,33 @@ const isMediaHubVisible = (typeof window !== 'undefined') && (
 
 const ALL_SLIDES = [
     {
+        file: 'img/fanarts/FurummiSDR.webp',
+        badgeStyle: 'pink',
+        badgeText: '🎂 ФАН-АРТ',
+        textMain: 'С Днём Рождения!',
+        authorPrefix: '💖',
+        textAuthor: '@kumqch3d',
+        url: '#arts'
+    },
+    {
+        file: 'img/fanarts/Ямада поздравление.webp',
+        badgeStyle: 'pink',
+        badgeText: '🎂 ФАН-АРТ',
+        textMain: 'Happy Birthday!',
+        authorPrefix: '💖',
+        textAuthor: '@yamada_ai',
+        url: '#arts'
+    },
+    {
+        file: 'img/fanarts/Холу арт с др.webp',
+        badgeStyle: 'pink',
+        badgeText: '🎂 ФАН-АРТ',
+        textMain: 'С Днём Рождения!',
+        authorPrefix: '💖',
+        textAuthor: '@Holu___',
+        url: '#arts'
+    },
+    {
         file: 'img/fanarts/сплю с синеманролом блюр.webp',
         badgeStyle: 'pink',
         badgeText: '🎨 ФАН-АРТ',
