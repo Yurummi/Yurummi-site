@@ -294,6 +294,13 @@ const STREAMS_LIST = [
     { date: '2026-12-22', time: '18:00', text: 'ДР 🎂', isBirthday: true, isCanceled: false },
     { date: '2026-12-30', time: '20:00', text: 'Предновогодний стрим 🎄', isSpecial: true, isCanceled: false },
 
+    // Январь 2027 (Вт, Сб — 20:00; Чт — 10:00)
+    { date: '2027-01-02', time: '20:00', text: 'Стрим', isSpecial: false, isCanceled: false },
+    { date: '2027-01-05', time: '20:00', text: 'Стрим', isSpecial: false, isCanceled: false },
+    { date: '2027-01-07', time: '10:00', text: 'Стрим', isSpecial: false, isCanceled: false },
+    { date: '2027-01-12', time: '20:00', text: 'Стрим', isSpecial: false, isCanceled: false },
+    { date: '2027-01-14', time: '10:00', text: 'Стрим', isSpecial: false, isCanceled: false },
+
     // Периодические события
     { startDate: '2026-07-06', endDate: '2026-07-17', text: 'ОТПУСК 🌴', type: 'vacation' },
     { startDate: '2026-10-10', endDate: '2026-10-17', text: 'Отпуск 🍁', type: 'vacation' },
